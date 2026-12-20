@@ -213,13 +213,60 @@ svg{display:block;width:100%;overflow:visible}
 @media(min-width:1050px) and (max-aspect-ratio:3/2) and (orientation:landscape){#hud:not(.out):not(.lamps) #caption{top:15vh}}
 @media(max-width:615px) and (orientation:landscape){#top{max-width:calc(92vw - var(--mapSide) - 242px)}}
 @media(orientation:portrait) and (max-width:450px){#mission{font-size:12px;letter-spacing:0}}
+#skills{position:absolute;right:max(6.4%,env(safe-area-inset-right));bottom:12%;display:flex;align-items:flex-end;gap:clamp(10px,2.4vw,24px)}
+#skills button{--charge:360deg;--tone:#ffdc86;position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;width:clamp(62px,17vmin,100px);aspect-ratio:1;border-radius:53% 47% 52% 48%;color:var(--tone);background:conic-gradient(var(--tone) var(--charge),#473054bb 0);box-shadow:1px 3px 0 #140c2480;transition:transform .09s}
+#skills button:before{content:"";position:absolute;inset:2px;background:#211337;border-radius:inherit;z-index:-1}
+#skills button:active{transform:scale(.9)}
+#skills button svg{width:49%;fill:currentColor}
+#skills button b{font-size:clamp(11px,2.6vh,15px);font-weight:600}
+#skills #lure{--tone:#92e9e6;width:clamp(53px,14.3vmin,88px)}
+#skills button.spent svg,#skills button.spent b{opacity:.49}
+#collect,#energy{position:absolute;left:var(--edge);width:var(--mapSide)}
+#collect{top:calc(var(--inset) + var(--mapSide) + 3px);display:flex;justify-content:space-evenly;padding:0 5px;color:#967699;text-shadow:1px 2px 1px #190d28;font-size:clamp(15px,3.5vmin,22px)}
+#collect i{font-style:normal}
+#collect .found{color:#ff90b1;text-shadow:0 0 9px #ff6198}
+#energy{left:9%;bottom:8.6%;width:clamp(90px,25vmin,145px);height:4px;background:#26122aaf;border-radius:8px;overflow:hidden}
+#energy i{display:block;height:100%;transform-origin:left}
+#pad.running{border-color:#ffcd6a;box-shadow:0 0 18px #ffbe6752}
+#pad.running #stick{background:#ffdb85}
+#danger,#caught{position:absolute;inset:0;pointer-events:none}
+#danger{background:radial-gradient(ellipse at center,transparent 48%,#7affeaab);opacity:0}
+#danger.alarm{background:radial-gradient(ellipse at center,transparent 45%,#ac0229ed)}
+#caught{display:grid;place-items:center;color:#ffe0b1;background:#17081ce8;font-weight:bold;letter-spacing:.15em;font-size:clamp(16px,3.2vh,32px);z-index:8}
+#cue{position:absolute;bottom:calc(max(6%,env(safe-area-inset-bottom)) + 42px);left:50%;transform:translateX(-50%);padding:4px 12px;background:#150928b8;color:#ffde9c;font-size:clamp(12px,2.4vh,18px);white-space:nowrap;border-radius:20px}
+#cue:empty{display:none}
+#hud:not(.out) #caption{top:24%;bottom:auto;max-width:53vw}
+#ending.third #endSky{filter:hue-rotate(-55deg)}
+#ending.third #endLettering svg{display:none}
+#ending.third #endLettering:after{content:"BOTH OF US";display:block;font:900 clamp(26px,5.3vw,98px)/.97 "Arial Black",Arial,sans-serif;letter-spacing:.045em;transform:rotate(-3deg);color:#ffe6c0}
+@media(orientation:portrait){
+ #skills{right:4%;bottom:12%}
+ #goal{bottom:3%;font-size:12px}
+ #hud:not(.out) #caption{max-width:85vw}
+ #cue{bottom:24%}
+ #tools{top:calc(var(--inset) + var(--mapSide) + 31px)}
+}
+@media(max-width:670px) and (orientation:landscape){
+ #skills{right:4%}
+ #goal{font-size:12px;padding:6px 10px}
+ #cue{font-size:11px;bottom:17%}
+ #hud:not(.out) #caption{top:28%}
+}
+
 </style><body>
 <div id="hud">
  <canvas id="minimap" width="320" height="320" role="img" aria-label="本层地图，金色箭头表示你的位置和朝向"></canvas>
  <div id="top"><div id="zone"></div><div id="mission"></div></div>
  <div id="tools"><button id="sound" aria-label="关闭声音" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/><path class="mute" d="M16 9L22 15M16 15L22 9"/></svg></button><button id="guide" aria-pressed="false">寻路</button><button id="reset">归位</button><button id="pause" aria-label="暂停">Ⅱ</button></div>
  <div id="pad"><div id="stick"></div></div>
- <div id="goal"></div>
+ 
+ <div id="danger"></div><div id="goal"></div>
+ <div id="collect"><i>✦</i><i>✦</i><i>✦</i></div>
+ <div id="energy"><i></i></div>
+ <div id="skills">
+  <button id="lure" aria-label="放出分身诱敌，Q 键"><svg viewBox="0 0 48 36"><path opacity=".47" d="M7 32Q3 18 9 8Q17 -2 25 9L26 31 18 27 12 33Z"/><path d="M18 33L17 14Q18 1 30 2Q41 2 41 18L43 32 34 28 29 34 23 29Z"/><path fill="#28163c" d="M23 13l5 -1 -1 6 -3 -1ZM32 12l5 1 -2 5 -3 -1Z"/></svg><b>分身</b></button>
+  <button id="dash" aria-label="向移动方向闪现，空格键"><svg viewBox="0 0 48 36"><path d="M2 5L16 6 28 18 15 31 2 32 14 18Z" opacity=".54"/><path d="M19 3L32 4 47 18 31 34 18 33 32 18Z"/></svg><b>闪现</b></button>
+ </div><div id="cue"></div><div id="caught" hidden></div>
 <div id="caption" role="status"><div id="english"></div><div id="chinese"></div></div><div id="countdown"></div>
 </div>
 <div id="cover"><section id="menu">
@@ -340,7 +387,7 @@ function drawPassage(ctx,w,h){
  let d=.05,i=ix(x,y)
  for(;d<5.6;d+=.05){
  const n=ix(x+a*d,y+b*d)
- if(dist[n]<0||!grid[n]||Math.abs(grid[i]-grid[n])>4)break
+ if(!grid[n]||Math.abs(grid[i]-grid[n])>4)break
  i=n
  }
  let l=Math.floor(160*Math.max(0,1-d*Math.hypot(1,k)/5.6))
@@ -447,8 +494,9 @@ for(let k=0;k<8;k++)drawPose(k)
 const poses=new T.CanvasTexture(poseSheet)
 const phase={value:new T.Vector4()},projection={value:new T.Vector4()},origin={value:new T.Vector3()}
 const lanternGlow={value:new T.Vector4()}
+const scans={value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, danger={value:new T.Vector3(-100,0,0)}
 const mat=new T.ShaderMaterial({
- side:T.DoubleSide,uniforms:{phase,projection,origin,lanternGlow,poses:{value:poses},doorLight:{value:doorLight},lightPos:{value:lightPos},bricks:{value:wall},tiles:{value:paving}},
+ side:T.DoubleSide,uniforms:{scans,danger,phase,projection,origin,lanternGlow,poses:{value:poses},doorLight:{value:doorLight},lightPos:{value:lightPos},bricks:{value:wall},tiles:{value:paving}},
  vertexShader:`
  varying vec3 pos,n;
  varying vec2 st;
@@ -459,7 +507,7 @@ const mat=new T.ShaderMaterial({
  fragmentShader:`
  varying vec3 pos,n;
  varying vec2 st;
- uniform vec3 lightPos,doorLight,origin;
+ uniform vec3 lightPos,doorLight,origin,scans[3],danger;
  uniform vec4 phase,projection,lanternGlow;
  uniform sampler2D poses;
  uniform sampler2D bricks,tiles;
@@ -528,6 +576,15 @@ const mat=new T.ShaderMaterial({
  surface=mix(surface,vec3(.16,.095,.17),phase.x*.046);
  surface=mix(surface,shape.rgb,mask);
  surface*=1.-phase.w*.81;
+ if(phase.x<.5){
+   for(int k=0;k<3;k++){
+     vec3 beam=scans[k];
+     float q=length((vec2(pos.x,-pos.z)-beam.xy)/vec2(beam.z,.92));
+     float haze=(1.-smoothstep(.7,1.14,q))*.63+(1.-smoothstep(.01,.055,abs(q-.98)))*.45;
+     surface=mix(surface,vec3(1.,.075,.22),min(.92,haze));
+   }
+ }
+ if(danger.z>0.) surface+=vec3(.57,.055,.13)*danger.z*(1.-smoothstep(.05,2.6,length(vec2(pos.x,-pos.z)-danger.xy)));
  gl_FragColor=vec4(surface,1.);
  }`
 })
@@ -664,18 +721,17 @@ const actor=add(new T.PlaneGeometry(.5,1).translate(0,.5,0),new T.ShaderMaterial
 actor.visible=false;actor.renderOrder=5
 
 let lastCell=-1,lastLabel='',vx=0,vy=0,eyeYaw=0,eyePitch=0
-const routes=[]
-const stages=[[0,237,20,238,91,'阶梯','沿外侧楼梯登上平台'],[0,238,91,110,190,'环廊','绕过圆井，找到第二枚光印'],[1,190,180,90,78,'暗室','穿过底层，收集最后的光印'],[2,99,181,103,221,'天井','走向光门，离开空集']]
+
+const stages=[[0,237,20,240,207],[0,240,207,109,116],[1,190,180,50,41],[2,99,181,103,221]]
 let level=0,grid,dist,target,x,y,z,yaw,pitch,playing=false,mode=0,guide=false,clock=0,prev=0,keys={},left=null,right=null,dx=0,dy=0
 const ix=(x,y)=>Math.floor(y*10)*280+Math.floor(x*10),X=i=>(i%280+.5)/10,Y=i=>(Math.floor(i/280)+.5)/10
-const anchors=[]
+
 const chapters=[
- ['阶梯','沿楼梯，走进第一束光','I just wanted to be seen.','我只是想被看见。'],
- ['环廊','绕过圆井，留意你的影子','I stopped. It took another step.','我停下了。它却又走了一步。'],
- ['暗室','跟着影子，找最后一枚光印','It knows the way.','它知道该怎么走。'],
- ['天井','走近光门，或背对它停留','It wants my place.','它想取代我。']
+ ['I learned to move between their glances.','趁他们移开目光，跑。'],
+ ['Four seconds behind me.','四秒之后，它会走我走过的路。'],
+ ['It stopped following my footsteps.','它不再跟着我走了。它在追我。'],
+ ['It wants my place.','它想取代我。']
 ]
-// A shadow on the door must sit in front of the portal, never in the same depth plane.
 function atThreshold(){
  actor.position.copy(portal.position)
  actor.position.x+=Math.sin(portal.rotation.y)*.055
@@ -683,8 +739,6 @@ function atThreshold(){
  actor.position.y-=1.26
  actor.rotation.y=portal.rotation.y
 }
-const stamps=[['RECOGNITION','认同'],['DESIRE','欲望'],['IDENTITY','身份']]
-// Fixed in building coordinates, independent of the viewing direction.
 const shadowX=0,shadowZ=-1
 function projectShadow(reach,pose){
  projection.value.set(shadowX,shadowZ,reach,pose)
@@ -732,8 +786,11 @@ function scheduleCheck(){
 }
 function ramp(param,v,d=.06){param.cancelScheduledValues(ac.currentTime);param.setTargetAtTime(v,ac.currentTime,d)}
 function mixScene(fade=.46){
+ const speed=cinema?1:beast?(level===2?1.18:1.13):1
+ if(player&&player.playbackRate!==speed)try{player.playbackRate=speed}catch{}
+ if(musicSource&&ac)ramp(musicSource.playbackRate,speed,.26)
  if(!ac||!musicGain)return
- const volume=cinema?(cinema.free?.055:.235):[.153,.163,.202,.176][level]
+ const volume=cinema?(cinema.free?.055:.235):beast?.242:[.153,.163,.202,.176][level]
  ramp(musicGain.gain,volume,fade)
  ramp(filter.frequency,cinema&&cinema.free?400:[2450,3400,6200,1550][level],fade)
 }
@@ -741,6 +798,7 @@ function startScore(){
  if(usingPlayer||!ac||!buffers.score||musicSource||!wantsAudio())return
  musicSource=ac.createBufferSource()
  musicSource.buffer=buffers.score
+ musicSource.playbackRate.value=beast?1.15:1
  musicSource.loop=true
  musicSource.loopEnd=Math.min(48,buffers.score.duration)
  musicSource.connect(filter)
@@ -975,7 +1033,7 @@ function liteFlight(ctx,w,h){
 }
 
 let endings=0
-try{endings=Number(localStorage.getItem('emptySet.endings'))||0}catch{}
+try{endings=Number(localStorage.getItem('emptySet.echo.endings'))||0}catch{}
 function say(en,zh,len=3){
  $('english').textContent=en;$('chinese').textContent=zh
  $('caption').classList.add('on');lineUntil=clock+len
@@ -985,170 +1043,43 @@ function hint(text){
 }
 function chapter(l){
  resetSceneSound()
- const data=chapters[l]
  entered=lastMotion=lastStep=clock;stepCount=echoes=travel=stageEvent=hiddenTime=0
- leadCell=-1;actorTravel=0;lastActorStep=clock;firstLead=true
- $('zone').textContent='0'+(l+1)+'　/　'+data[0]+'　 ·　'+l+' / 3'
- $('mission').textContent=data[1];hint('')
- $('caption').classList.remove('on');lineUntil=0
- if(l===0){say(data[2],data[3],2.35)}
- else{
-  if(l===3){
-    $('zone').textContent='04　/　天井　·　身份　3 / 3'
-    say(data[2],data[3]);stageEvent=1
-  }else say(stamps[l-1][0],stamps[l-1][1]+'　·　'+l+' / 3',1.8)
-
- }
- if(l===1){
-   // Frame the raised hand and the first turn in the gallery together.
-   yaw=eyeYaw=-.39;pitch=eyePitch=-.24
- }
- if(l===2){
-   let point=ix(x,y)
-   for(let j=0;j<34&&dist[point]>7;j++)point=nextCell(point)
-   yaw=eyeYaw=Math.atan2(X(point)-x,Y(point)-y)
-   leadCell=ix(x,y)
- }
- phase.value.set(l,0,l<2?.81:0,0)
- projectShadow(4.6,0)
- actor.rotation.y=l===2?Math.PI*.75:0
- actor.visible=false;actor.material.uniforms.opacity.value=1
- mint.color.setHex(l<2?0xffde89:0x100a20)
- trail.count=0
-}
-function nextCell(i){
- for(const j of [i-1,i+1,i-280,i+280])if(dist[j]===dist[i]-1&&Math.abs(grid[j]-grid[i])<=4)return j
- return i
-}
-function advanceShadow(i,dt){
- if(!solved[2]){
-   // In the dark room the shadow waits beside the circle, then offers a
-   // physical hint by crossing the floor to one of the live switches.
-   const guiding=guide&&stepsOnEyes>=4&&waypoint!==centerMark.cell
-   const u=guiding?X(waypoint):eyeOrigin[0]-1.2
-   const v=guiding?Y(waypoint):eyeOrigin[1]+.84
-   if(firstLead){leadX=u;leadY=v;firstLead=false}
-   const d=Math.hypot(u-leadX,v-leadY)
-   if(d>.005){
-     const t=Math.min(1,dt*2.75/d)
-     leadX+=(u-leadX)*t;leadY+=(v-leadY)*t;actorTravel+=d*t;lastActorStep=clock
-   }
-   actor.position.set(leadX,.855,-leadY)
-   actor.rotation.y=Math.atan2(x-leadX,leadY-y)
-   actor.scale.setScalar(2.14)
-   actor.material.uniforms.pose.value=d>.08?1+Math.floor(actorTravel*4)%4:guiding?5:6
-   actor.material.uniforms.opacity.value=Math.min(.95,Math.max(0,(Math.hypot(x-leadX,y-leadY)-.7)*.65))
-   actor.visible=true
-   return
- }
- // Stay on the same navigable grid as the player, including the turns in the passage.
- let gap=dist[i]-dist[leadCell]
- if(firstLead||gap<0||Math.hypot(X(leadCell)-x,Y(leadCell)-y)>6.6){
-    leadCell=i
-    for(let k=0;k<34&&dist[leadCell]>7;k++)leadCell=nextCell(leadCell)
-    leadX=X(leadCell);leadY=Y(leadCell);firstLead=false
- }
- gap=dist[i]-dist[leadCell]
- if(gap<33&&dist[leadCell]>6){
-   while(dist[i]-dist[leadCell]<35&&dist[leadCell]>6)leadCell=nextCell(leadCell)
- }
- const dx=X(leadCell)-leadX,dy=Y(leadCell)-leadY,d=Math.hypot(dx,dy)
- if(d>.004){
-   const f=Math.min(1,dt*3.2/d)
-   leadX+=dx*f;leadY+=dy*f;actorTravel+=d*f;lastActorStep=clock
- }
- const cell=ix(leadX,leadY)
- actor.position.set(leadX,(grid[cell]||grid[leadCell])/10-.045,-leadY)
- actor.scale.setScalar(1.93+Math.min(.33,travel*.018))
- actor.material.uniforms.pose.value=clock-lastActorStep>.44?6:1+Math.floor(actorTravel*4)%4
- actor.visible=true
- actor.material.uniforms.opacity.value=Math.min(1,Math.max(0,(dist[i]-11)/10))
+ hint('');lineUntil=0;$('caption').classList.remove('on')
+ if(!lastCheck)say(...chapters[l],2.65)
+ phase.value.set(l,l===0?1:0,.79,0);projectShadow(4.2,0);trail.count=0
 }
 function storyUpdate(dt,i,walked,range,angle){
- const age=clock-entered
  travel+=walked
- if(walked>.001){
-   lastMotion=clock;echoes=level===1?2:0;echoTime=clock+.36
-   stepDistance+=walked
-   const stride=level===0?.563:.706
-   if(stepDistance>=stride&&clock-lastStep>.15){lastStep=clock;stepDistance%=stride;stepCount++;foot(false)}
+ if(walked>.0002){
+   lastMotion=clock;stepDistance+=walked
+   const stride=sprinting?.79:.62
+   if(stepDistance>stride&&clock-lastStep>.146){lastStep=clock;stepDistance%=stride;stepCount++;foot(false)}
  }
  const rest=clock-lastMotion
- if(echoes&&clock>=echoTime){foot(true);echoes--;echoTime=clock+.48}
- const extraStep=level===1?Math.min(1,rest*1.95):0
- const lifted=level===1&&(rest>.4&&rest<2.8||stageEvent===2&&clock<lineUntil)
- const stride=rest<.1||echoes?1+Math.floor((travel+extraStep*.6)*4)%4:0
- projectShadow(level===0?5.95:4.05+extraStep*.9,lifted?5:stride)
- phase.value.set(level,level===0?1:0,level<2?.81:0,level===3?.24+.55*Math.max(0,1-range/5):0)
- actor.visible=false
- if(level===2)advanceShadow(i,dt)
- if(level===3||level===0&&replay&&age<3.6){
-   actor.visible=true
-   actor.position.set(X(target),grid[target]/10-.07,-Y(target))
-   if(level===3)atThreshold()
-   const size=level===3?Math.max(1.75,Math.min(3.35,range*.63)):2.04
-   actor.scale.setScalar(size)
-   actor.material.uniforms.pose.value=6
-   actor.material.uniforms.opacity.value=level===3?Math.min(1,Math.max(0,(range-1.42)/2.32)):Math.min(1,3.6-age)
- }
- const away=Math.abs(angle)>2.35
- if(level===3&&away&&rest>.18&&age>2){
-   hiddenTime+=dt
-   hint('留在黑暗里　'+Math.max(1,Math.ceil(3-hiddenTime))+' 秒')
+ projectShadow(4.42,rest<.09?1+Math.floor(travel*3.8)%4:0)
+ phase.value.set(level,level===0?1:0,hidden?.34:.8,level===3?.24+.55*Math.max(0,1-range/5):level===2?relayCount*.075:0)
+ if(level!==3)return
+ atThreshold();actor.visible=true;actor.rotation.y=0
+ actor.scale.setScalar(Math.max(1.75,Math.min(3.35,range*.63)))
+ actor.material.uniforms.pose.value=6
+ actor.material.uniforms.opacity.value=clamp01((range-1.42)/2.32)
+ if(Math.abs(angle)>2.35&&rest>.18&&clock-entered>2){
+   hiddenTime+=dt;hint('留在黑暗里　'+Math.max(1,Math.ceil(3-hiddenTime))+' 秒')
    if(hiddenTime>=3)startEnding(true)
- }else{
-   hiddenTime=0
-   hint('')
- }
-}
-function needsStoryFrame(){
- if(!playing)return false
- const age=clock-entered,rest=clock-lastMotion
- return cinema||hiddenTime>0||(level===1&&(rest<.65||echoes))||
-   (level===2&&clock-lastActorStep<.53)||(level===0&&replay&&age<3.7)
-}
-// Use game time so that pauses freeze both the subtitles and their triggers.
-// Dialogue is scheduled even if the camera has no reason to render a new frame.
-function narrate(age,rest){
- if(lineUntil||hiddenTime>0)return
- if(level===0){
-   if(!stageEvent&&travel>1.1&&travel<4.5){
-     say(lite?'I climbed towards the light.':'The curtains closed as I came closer.',
-         lite?'我循着光，一步步向上走。':'我一靠近，他们就拉上了窗帘。')
-     stageEvent=1
-   }
-   return
- }
- if(stageEvent===0&&age>=2.1){
-   if(level===1&&travel<.1)say('It raised a hand.','它抬起了一只手。')
-   else if(level===1&&rest<.45)say('It moved before I did.','它先动了。')
-   else say(chapters[level][2],chapters[level][3])
-   stageEvent=1
- }else if(stageEvent===1&&age>=(level===3?3.4:5.6)){
-   if(level===1)say('My hands were still.','可我的双手一直垂着。')
-   if(level===2)say('Even the floor was watching me.','连脚下都有眼睛在看我。')
-   if(level===3)say('What if I turn away?','如果我转过身呢？')
-   stageEvent=2;dirty=true
- }else if(level===2&&stageEvent===2&&travel>7&&age>9){
-   say('They blink together.','一双闭上，身旁的两双也跟着眨眼。')
-   stageEvent=3
- }
+ }else{hiddenTime=0;hint('')}
 }
 function storyTimers(){
  if(!playing)return
  if(cinema){runEnding();return}
  tickFlight()
- if(lineUntil&&clock>=lineUntil){$('caption').classList.remove('on');lineUntil=0;dirty=true}
- const rest=clock-lastMotion
- narrate(clock-entered,rest)
- if(level===1&&rest>=2.8&&projection.value.w===5&&!(stageEvent===2&&clock<lineUntil))dirty=true
- if(level===3&&clock-entered>2&&rest>.18&&!hiddenTime&&Math.cos(Math.atan2(X(target)-x,Y(target)-y)-eyeYaw)<Math.cos(2.35))dirty=true
+ if(lineUntil&&clock>=lineUntil){$('caption').classList.remove('on');lineUntil=0}
 }
-function startEnding(free){
+function startEnding(free,secretEnding=false){
  if(cinema)return
- cinema={free,time:clock,second:false}
+ cinema={free,secretEnding,time:clock,second:false};$('cue').textContent=''
  release();hint('');$('hud').classList.add('out')
- if(free)say('I let the light go.','我让那束光走了。')
+ if(secretEnding)say('There was room for two.','这里，原来容得下两个人。')
+ else if(free)say('I let the light go.','我让那束光走了。')
  else say('Now they can see me.','现在，他们终于看见我了。')
  clearFlight();mixScene(.8)
  trail.count=0
@@ -1158,7 +1089,8 @@ function runEnding(){
  if(!scene.second&&t>=2.15){
    if(musicGain)ramp(musicGain.gain,0,.68)
    scene.second=true
-   if(scene.free)say('My shadow came back.','影子回到了我的脚下。')
+   if(scene.secretEnding)say('Neither of us had to disappear.','谁也不用消失。')
+   else if(scene.free)say('My shadow came back.','影子回到了我的脚下。')
    else say('But who are they looking at?','可他们看见的，究竟是谁？')
  }
  phase.value.z=Math.min(1,t*.84)
@@ -1167,7 +1099,12 @@ function runEnding(){
  projectShadow(scene.free?4.6:4.6+t,0)
  C.rotation.x=eyePitch+(-.69-eyePitch)*Math.min(1,t/2.5)
  actor.visible=!scene.free&&t<2.12
- if(actor.visible){
+ if(scene.secretEnding){
+  const s=Math.sin(eyeYaw),c=Math.cos(eyeYaw)
+  silhouette(actor,x+s*1.8+c*.55,y+c*1.8-s*.55,1+Math.floor(t*5)%4,.8*(1-clamp01(t-3)),1.84)
+  actor.position.y=z
+ }
+ if(actor.visible&&!scene.secretEnding){
   atThreshold()
   actor.scale.setScalar(2.12)
   actor.material.uniforms.pose.value=0
@@ -1177,16 +1114,17 @@ function runEnding(){
  if(t>5.18)finishEnding(scene.free)
 }
 function finishEnding(free){
- endings|=free?2:1
- try{localStorage.setItem('emptySet.endings',String(endings))}catch{}
+ const third=cinema?.secretEnding;endings|=third?4:free?2:1
+ try{localStorage.setItem('emptySet.echo.endings',String(endings))}catch{}
  playing=false;mode=2;cinema=null;quiet()
  $('hud').style.display='none';$('hud').classList.remove('out')
  $('curtain').style.opacity='0'
  $('ending').hidden=false;$('ending').classList.toggle('free',free)
- $('endNumber').textContent=(free?'02　/　释怀':'01　/　取代')+'　　·　　'+(endings===3?'2 / 2':'1 / 2')
- $('endTitle').textContent=free?'LET GO':'BECOME THE SHADOW'
- $('endLine').textContent=free?'I stopped waiting to be seen.':'Everyone saw me. No one knew me.'
- $('endZh').textContent=free?'我不再等待别人看见我。':'所有人都看见了我，却没有人认识我。'
+ $('ending').classList.toggle('third',third)
+ $('endNumber').textContent=(third?'03　/　共生':free?'02　/　释怀':'01　/　取代')+'　·　'+count(endings)+' / 3'
+ $('endTitle').textContent=third?'BOTH OF US':free?'LET GO':'BECOME THE SHADOW'
+ $('endLine').textContent=third?'We walked out side by side.':free?'I stopped waiting to be seen.':'Everyone saw me. No one knew me.'
+ $('endZh').textContent=third?'我和我的影子，并肩走出了这里。':free?'我不再等待别人看见我。':'所有人都看见了我，却没有人认识我。'
 }
 $('returnGate').onclick=()=>{mode=1;stage(3);$('enter').click()}
 $('again').onclick=()=>{mode=0;$('enter').click()}
@@ -1197,7 +1135,7 @@ function liteShadow(ctx,w,h,horizon,f){
    ctx.drawImage(poseSheet,projection.value.w*128,0,128,256,-h*.132,0,h*.264,h*.53)
    ctx.restore()
  }
- if(actor.visible){
+ if(actor.visible&&clearPath(x,y,actor.position.x,-actor.position.z)){
   const u=actor.position.x-x,v=-actor.position.z-y,cs=Math.cos(eyeYaw),sn=Math.sin(eyeYaw),depth=u*sn+v*cs
   if(depth>.2){
    const width=f*actor.scale.x*.5/depth
@@ -1208,572 +1146,589 @@ function liteShadow(ctx,w,h,horizon,f){
  }
 }
 
-// All of the marks live in building coordinates. The fallback projects the same
-// objects, using the same camera and hit testing as the WebGL renderer.
-function paperTexture(w,h,draw){
- const paper=document.createElement('canvas')
- paper.width=w;paper.height=h
- const c=paper.getContext('2d')
- c.lineCap=c.lineJoin='round'
- draw(c)
- const tex=new T.CanvasTexture(paper)
- tex.colorSpace=T.SRGBColorSpace
- return tex
-}
-function inkPath(c,d,color,width=0){
- const path=new Path2D(d)
- if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(path)}
- else{c.fillStyle=color;c.fill(path)}
-}
-function softLight(c,u,v,r,color){
- const g=c.createRadialGradient(u,v,0,u,v,r)
- g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00')
- c.fillStyle=g;c.fillRect(u-r,v-r,r*2,r*2)
-}
-function starDust(c,x,y,r,color){
- c.save();c.translate(x,y);c.scale(r,r)
- inkPath(c,'M0 -1 L.19 -.24 .78 0 .18 .19 0 1 -.16 .2 -.8 0 -.19 -.23Z',color)
- c.restore()
-}
-const shades=['#ff759b','#7ee5ea','#ffd178']
-const lampMarks=[
- 'M91 96 Q71 62 52 88 Q40 105 91 138 Q141 97 120 83 Q104 69 91 96Z',
- 'M110 72 A34 34 0 1 0 120 120 A31 31 0 0 1 110 72Z',
- 'M98 68 L104 92 131 101 105 108 94 138 88 110 61 100 87 93Z'
+// One shared plan for geometry, navigation, pursuer and map. Units are metres.
+const layouts=[new T.Group(),new T.Group(),new T.Group(),new T.Group()]
+layouts.forEach(g=>S.add(g))
+const walls=[
+ [[22.45,11.35,.32,1.45],[23.55,15.2,.4,1]],
+ [[9.7,16.55,.33,1.8],[8,17.27,3.3,.3],[7.22,14.35,1.42,.3],[12.1,19.1,.45,3.75]],
+ [[15,18.2,.4,7.6],[18.4,14.6,6.5,.4],[9,16,.42,7.4],[11.8,12.4,6,.42],
+  [5.6,12.4,2.6,.42],[6.65,18.8,.42,4.7],[18.5,9.3,.42,6.3],[13.85,8.55,4.95,.4],
+  [9.85,7.1,.4,5.1],[6.2,6,3.7,.42],[19.6,20.4,3.7,.42],[13,17.5,1.2,.42]],
+ []
 ]
-function makeLantern(k,on){
- return paperTexture(192,256,c=>{
-   const tone=shades[k],line='#160d29'
-   softLight(c,96,105,95,on?'#ffc664ee':tone+'70')
-   inkPath(c,'M95 0 L95 43 M95 156 L94 211',line,5)
-   inkPath(c,'M90 164 L103 164 102 180 109 211 81 215 91 179Z',tone)
-   inkPath(c,'M65 47 L72 32 91 28 96 17 102 28 124 35 128 45 M64 154 L123 153 117 169 73 168Z',line)
-   const frame='M62 43 L131 45 150 70 144 134 125 157 64 154 44 131 42 73Z'
-   inkPath(c,frame,line,10)
-   const light=c.createLinearGradient(0,43,0,151)
-   light.addColorStop(0,on?'#fff5b4':tone);light.addColorStop(.51,on?'#fffce6':tone)
-   light.addColorStop(1,on?'#ffcd56':['#a1326b','#384090','#d4555d'][k])
-   inkPath(c,frame,light)
-   inkPath(c,'M44 74 L148 70 M46 131 L143 135 M62 45 L58 74 61 131 67 154 M131 47 L135 72 130 134 124 154',line+'70',3.3)
-   inkPath(c,lampMarks[k],on?'#c73c59':line)
-   if(on){
-     softLight(c,96,101,92,'#ffec8640')
-     for(const pt of [[29,59,12],[167,122,16],[57,169,9]])starDust(c,...pt,'#fff6ca')
+function carve(g,r){
+ const [u,v,w,d]=r
+ for(let j=Math.floor((v-d/2-.18)*10);j<=Math.ceil((v+d/2+.18)*10);j++)
+ for(let i=Math.floor((u-w/2-.18)*10);i<=Math.ceil((u+w/2+.18)*10);i++)g[j*280+i]=0
+}
+walls.forEach((parts,l)=>{
+ const verts=[],uvs=[],base=maps[stages[l][0]]
+ for(const r of parts){
+   const [u,v,w,d]=r,b=base[ix(u,v)]/10-.1,h=l===0?2.28:2.62
+   const q=new T.BoxGeometry(w,h,d).toNonIndexed().translate(u,b+h*.5,-v)
+   const {position:p,normal:n}=q.attributes
+   for(let i=0;i<p.count;i++){
+     verts.push(p.getX(i),p.getY(i),p.getZ(i))
+     uvs.push((Math.abs(n.getX(i))>.7?-p.getZ(i):p.getX(i))/5,(Math.abs(n.getY(i))>.7?p.getZ(i):p.getY(i))/5)
    }
- })
-}
-const setPieces=[new T.Group(),new T.Group(),new T.Group()]
-setPieces.forEach(group=>S.add(group))
-const floorRotation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
-function mural(l,texture,w,h,X0,Y0,H0,floor=false){
- const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({
-   map:texture,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false
- }))
- mesh.position.set(X0,H0,-Y0)
- if(floor)mesh.quaternion.copy(floorRotation)
- mesh.renderOrder=floor?1:2
- setPieces[l].add(mesh)
- return mesh
-}
-const lanterns=[0,1,2].map(k=>{
- const skins=[makeLantern(k,false),makeLantern(k,true)]
- const u=[23.016,23.78,24.546][k]
- const mesh=mural(0,skins[0],.99,1.32,u,5.28,k===1?3.575:3.71)
- return {skins,mesh,center:mesh.position}
-})
-const reflection=paperTexture(192,256,c=>{
- softLight(c,96,113,102,'#ffffff90')
- inkPath(c,'M48 240 L31 66 Q86 5 163 60 L143 240Z','#ffffff65')
- inkPath(c,'M43 235 L31 66 Q90 6 163 60 L146 234 M95 42 L96 234 M39 101 L155 96','#ffffffbc',3)
- for(const p of [[69,157,8],[130,192,6],[124,84,8],[61,214,5],[120,141,12]])starDust(c,...p,'#ffffff')
-})
-const glassColors=[0xffb94a,0xff6694,0x68dafa]
-gallery.sort((a,b)=>a.side!==b.side?(a.side?-1:1):a.side?a.y-b.y:b.x-a.x)
-for(const pane of gallery){
- const height=pane.side&&pane.y<16?3.834:4.1748
- const inset=pane.side?.82:.68
- const xx=pane.x-(pane.side?inset:0),yy=pane.y-(pane.side?0:inset)
- pane.cell=ix(xx,yy)
- pane.pool=mural(1,reflection,1.64,inset*2,xx,yy,height+.014,true)
- pane.pool.rotateZ(pane.side?-Math.PI*.5:Math.PI)
- pane.amount=0;pane.mode=0;pane.hue=0
-}
-function shadeGlass(pane,amount){
- pane.amount=amount
- const value=pane.mode===2&&amount===1?2:amount
- for(let k=0;k<6;k++)folds.setXY(pane.base+k,pane.hue,value)
- folds.needsUpdate=true
- const mat=pane.pool.material
- mat.opacity=.7+.29*amount
- mat.color.setHex(pane.mode===2?0x73dfc0:glassColors[pane.hue]).lerp(new T.Color(0xffcd85),1-amount)
-}
-const eyeOrigin=[13.55,12.85],eyeRadius=3.25
-const eyeSites=Array.from({length:5},(_,k)=>{
- const angle=.70+k*Math.PI*.4,u=eyeOrigin[0]+eyeRadius*Math.cos(angle),v=eyeOrigin[1]+eyeRadius*Math.sin(angle)
- return {u,v,cell:ix(u,v),center:new T.Vector3(u,.887,-v)}
-})
-const eyeThread=paperTexture(768,768,c=>{
- const pts=eyeSites.map(s=>[384+(s.u-eyeOrigin[0])*96,384-(s.v-eyeOrigin[1])*96])
- c.lineWidth=2;c.strokeStyle='#ffcb77a8';c.beginPath()
- for(let i=0;i<5;i++){
-   const [u,v]=pts[i],[a,b]=pts[(i+1)%5]
-   c.moveTo(u,v)
-   c.quadraticCurveTo((u+a)*.54-31,(v+b)*.54-31,a,b)
+   q.dispose()
  }
- c.stroke();c.setLineDash([2,10]);c.lineWidth=2;c.strokeStyle='#f6d8b3a5'
- c.beginPath();c.arc(384,384,312,0,2*Math.PI);c.stroke()
- for(let k=0;k<5;k++){
-   const [u,v]=pts[k],[a,b]=pts[(k+1)%5]
-   starDust(c,(u+a)*.52-15.5,(v+b)*.52-15.5,8,'#ffda88')
+ if(verts.length){
+   const geom=new T.BufferGeometry()
+   geom.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+   geom.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));geom.computeVertexNormals()
+   layouts[l].add(new T.Mesh(geom,mat))
  }
 })
-const thread=mural(2,eyeThread,8,8,eyeOrigin[0],eyeOrigin[1],.864,true)
-thread.renderOrder=0
-const eyeSkins=[false,true].map(on=>paperTexture(256,256,c=>{
- const tone=on?'#ffbc5e':'#7497ca'
- softLight(c,128,128,128,on?'#ff7848db':'#4770b95c')
- c.beginPath();c.arc(128,128,80,0,Math.PI*2);c.fillStyle=on?'#592046b9':'#17112d96';c.fill()
- c.lineWidth=3.4;c.strokeStyle=tone;c.stroke()
- for(let k=0;k<16;k++){
-   c.save();c.translate(128,128);c.rotate(k*Math.PI/8)
-   inkPath(c,k%4?'M0 85L1 91':'M0 84L1 105',tone,k%4?2:4)
-   c.restore()
- }
- if(on){
-   inkPath(c,'M62 130 Q126 40 195 125 Q134 210 62 130Z','#ffde8a')
-   c.fillStyle='#280f31';c.beginPath();c.ellipse(128,128,28,34,.1,0,7);c.fill()
-   starDust(c,120,115,12,'#fff7dd')
-   inkPath(c,'M84 103L73 85 M126 85L127 65 M167 99L181 81 M187 115L202 108 M66 117L54 109','#ffe9b5',5)
- }else inkPath(c,'M62 117Q129 179 192 115 M86 135L77 148 M129 150L130 167 M167 133L180 148',tone,6)
-}))
-const eyeMist=paperTexture(128,192,c=>{
- const shaft=c.createLinearGradient(0,0,0,182)
- shaft.addColorStop(0,'#ffbb4500');shaft.addColorStop(1,'#ffbb4538')
- inkPath(c,'M28 0L106 0 119 183 15 183Z',shaft)
- for(const p of [[49,146,4],[73,86,6],[83,168,3],[37,112,3],[59,54,2]])starDust(c,...p,'#ffd891')
- softLight(c,64,158,51,'#ffb14784')
+const gates=[[13.77,23.65,.24,1.53],[12.15,13.84,11.35,.25],[14.15,13.66,.36,2.12],[7.83,12.4,2.4,.36]]
+const doors=gates.map(([u,v,w,d],i)=>{
+ const g=new T.Group(),length=Math.max(w,d),n=Math.ceil(length/.45)
+ const slats=new T.InstancedMesh(box,new T.MeshBasicMaterial({color:0x481b44}),n+3)
+ const pose=new T.Matrix4()
+ for(let j=0;j<=n;j++)slats.setMatrixAt(j,pose.makeScale(.08,2.55,.08).setPosition(j*length/n-length/2,1.27,0))
+ for(let j=0;j<2;j++)slats.setMatrixAt(n+1+j,pose.makeScale(length,.14,.14).setPosition(0,j*1.8+.35,0))
+ const trim=new T.Mesh(box,new T.MeshBasicMaterial({color:i<2?0xffca68:0xed4f66}))
+ trim.scale.set(length,.065,.15);trim.position.y=1.16
+ g.add(slats,trim);g.position.set(u,i<2?4.16:.86,-v)
+ if(d>w)g.rotation.y=1.5708
+ layouts[i<2?1:2].add(g)
+ return g
 })
-for(const site of eyeSites){
- site.floor=mural(2,eyeSkins[0],2.65,2.65,site.u,site.v,.871,true)
- site.floor.rotateZ(-.87)
- const mist=new T.Sprite(new T.SpriteMaterial({map:eyeMist,transparent:true,depthWrite:false}))
- mist.position.set(site.u,1.54,-site.v);mist.scale.set(1,1.5,1);site.mist=mist;setPieces[2].add(mist)
+// Keep the small upper corridor and a side pocket for the first memory.
+const nightMaps=stages.map(([m],l)=>{
+ const a=maps[m].slice()
+ for(const r of walls[l])carve(a,r)
+ if(l===0)for(let i=0;i<a.length;i++){
+   if(X(i)<20.25||Y(i)>21.5||Y(i)<.9||X(i)>25&&Y(i)>4.15)a[i]=0
+ }
+ if(l===1)for(let i=0;i<a.length;i++)if(Y(i)<10||X(i)>22.8&&Y(i)<18.6)a[i]=0
+ return a
+})
+function paper(draw){
+ const c=document.createElement('canvas');c.width=c.height=256
+ const p=c.getContext('2d');p.lineJoin=p.lineCap='round';draw(p)
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex
 }
-function lightEyes(mask){
- eyeSites.forEach((s,k)=>{
-   const open=mask>>k&1
-   s.mist.visible=!!open
-   s.floor.material.map=eyeSkins[open]
- })
+function disc(p,u,v,r,color,stroke=0){
+ p.beginPath();p.arc(u,v,r,0,Math.PI*2)
+ if(stroke){p.lineWidth=stroke;p.strokeStyle=color;p.stroke()}
+ else{p.fillStyle=color;p.fill()}
 }
-const lensPoint=new T.Vector3()
-function pixelOf(p,w=innerWidth,h=innerHeight){
- const v=lensPoint.copy(p).project(C)
- if(v.z< -1||v.z>1)return null
- return [(v.x+1)*w*.5,(1-v.y)*h*.5]
+function halo(p,color){
+ const f=p.createRadialGradient(128,128,6,128,128,127)
+ f.addColorStop(0,color);f.addColorStop(1,color.slice(0,7)+'00')
+ p.fillStyle=f;p.fillRect(0,0,256,256)
 }
-function liteWorld(c,w,h){
- if(level===3)return
- C.updateMatrixWorld()
- const f=h*.742
- c.save()
- const items=level===0?lanterns:level===1?gallery:eyeSites
- for(const item of items){
-   const pixel=pixelOf(item.center,w,h)
-   if(!pixel)continue
-   const [u,v]=pixel,d=item.center.distanceTo(C.position)
-   if(d<.3||d>(level===2?13:6.5))continue
-   const m=f/d
-   if(!level)c.drawImage(item.mesh.material.map.image,u-m*.5,v-m*.67,m,m*1.333)
-   else if(level===1){
-     const t=item.mode===2?'#64e9c2':item.mode===1?['#ffb94a','#ff6694','#68dafa'][item.hue]:'#3a1943'
-     c.save();c.translate(u,v);c.scale(m/100,m/100)
-     inkPath(c,'M-49 90L-49 -34A49 49 0 0 1 49 -34L49 90Z',t)
-     inkPath(c,'M-49 90L-49 -34A49 49 0 0 1 49 -34L49 90ZM0 -83L0 90M-49 -28L49 -28','#ecc677',3)
-     starDust(c,0,14,20,item.mode?'#27133f':'#ffd987');c.restore()
+function mark(l,u,v,kind,sign,tint){
+ const cell=ix(u,v),base=nightMaps[l][cell]/10
+ const texture=paper(p=>{
+   halo(p,tint+'99')
+   if(kind==='shard'){
+     p.fillStyle='#ba3f71';p.fill(new Path2D('M64 60L204 37 180 214 52 222Z'))
+     p.fillStyle='#fff4cd';p.fill(new Path2D('M58 43L196 28 173 201 43 207Z'))
+     p.fillStyle='#35193c';p.fill(new Path2D('M72 60L177 51 162 163 62 174Z'))
+     p.fillStyle=tint;p.fill(new Path2D('M124 61L134 102 169 110 132 122 118 162 111 125 74 115 111 104Z'))
    }else{
-     c.drawImage(item.floor.material.map.image,u-m*1.3,v-m*.58,m*2.6,m*1.16)
-     if(item.mist.visible)c.drawImage(eyeMist.image,u-m*.5,v-m*1.45,m,m*1.5)
+     disc(p,128,128,76,'#200e35');disc(p,128,128,77,tint,8)
+     p.fillStyle=tint;p.textAlign='center';p.textBaseline='middle';p.font='bold 103px Georgia'
+     p.fillText(sign,128,134)
    }
- }
- c.restore()
-}
-
-// Puzzle state advances with the walk clock. No mode change, detached UI or
-// timeout can take control of the camera or the player's hands.
-let waypoint,routeToMark,markName,unlockTime=-1,notice='',noticeEnd=0,turnCell
-let solved=[false,false,false],melody=[],beat=-1,beatAt=0,reply=0,dimAt=0
-let firstPane=-1,secondPane=-1,shutAt=0,paired=0,insidePane=-1
-let eyes=0,insideEye=-1,stepsOnEyes=0
-const colors=['琥珀','玫瑰','湖蓝']
-const stairMark={cell:ix(23.75,2.95)}
-const centerMark={cell:ix(...eyeOrigin)}
-function countBits(n){
- let count=0
- for(;n;n&=n-1)count++
- return count
-}
-// Adjacency follows the five arcs painted on the floor, including the wraparound.
-const links=eyeSites.map((_,k)=>(1<<k)|(1<<((k+4)%5))|(1<<((k+1)%5)))
-function footPattern(mask){
- let lights=0
- for(let k=0;k<5;k++)if(mask>>k&1)lights^=links[k]
- return lights
-}
-const eyeSolutions=new Uint8Array(32)
-for(let k=0;k<32;k++)eyeSolutions[footPattern(k)]=k
-function shuffle(values){
- for(let i=values.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));[values[j],values[i]]=[values[i],values[j]]
- }
- return values
-}
-function newPuzzles(){
- solved.fill(false)
- melody=shuffle([0,1,2])
- while(melody.length<5)melody.push((melody[melody.length-1]+1+Math.floor(Math.random()*2))%3)
- // Each colour has one companion on the other wall of the gallery.
- const pairs=shuffle([0,1,2]).concat(shuffle([0,1,2]))
- gallery.forEach((g,k)=>{g.mode=0;g.hue=pairs[k];shadeGlass(g,0)})
- paired=0;firstPane=secondPane=insidePane=-1
- const presses=shuffle([1,2,4,8,16]).slice(0,Math.random()<.5?3:4)
- eyes=footPattern(presses.reduce((a,b)=>a|b,0))
- stepsOnEyes=0
- lightEyes(eyes)
-}
-function chime(k,offset=0){
- if(!soundOn||!master||!ac||ac.state!=='running')return
- const osc=ac.createOscillator(),vol=ac.createGain(),t=ac.currentTime+offset
- osc.frequency.value=[293.66,349.23,440,523.25,146.83][k]
- vol.gain.setValueAtTime(0,t);vol.gain.linearRampToValueAtTime(.066,t+.013)
- vol.gain.exponentialRampToValueAtTime(.0001,t+.49)
- osc.connect(vol);vol.connect(master);osc.start(t);osc.stop(t+.5)
-}
-function signal(text,time=1.5){
- notice=text;noticeEnd=clock+time;dirty=true
-}
-function mission(text){
- if($('mission').textContent!==text)$('mission').textContent=text
-}
-function steer(site,title){
- const cell=site?site.cell:target
- if(waypoint===cell&&markName===title&&routeToMark)return
- waypoint=cell;markName=title
- routeToMark=site?(site.route||(site.route=distances(site.cell))):dist
- lastCell=-1;dirty=true
-}
-function exitRoute(){
- $('hud').classList.remove('lamps')
- steer(null,level===3?'出口':'光印')
- if(level<3)mission(['灯亮了，走上阶梯','沿着亮窗，去圆井另一侧','跟着影子走向光印'][level])
-}
-function enterWorld(){
- waypoint=-1;notice='';unlockTime=-1;insidePane=insideEye=-1
- $('hud').classList.toggle('lamps',level===0&&!solved[0])
- setPieces.forEach((group,l)=>group.visible=l===level||(l===0&&level===1))
- if(level===3||solved[level]){exitRoute();return}
- if(level===0){
-   pitch=eyePitch=.335
-   steer(stairMark,'灯串')
-   prepareSong(1.15)
- }else if(level===1){
-   if(secondPane!==-1)closePair()
-   yaw=eyeYaw=.32;pitch=eyePitch=.07
-   galleryGoal(ix(x,y));showPairs()
- }else{
-   yaw=eyeYaw=Math.atan2(eyeOrigin[0]-x,eyeOrigin[1]-y);pitch=eyePitch=-.24
-   mint.color.setHex(0x84e8ec)
-   lightEyes(eyes);eyeGoal()
- }
-}
-function earned(){
- if(solved[level])return
- solved[level]=true;unlockTime=clock;notice=''
- if(level===2){firstLead=true;actor.rotation.y=Math.PI*.75}
- exitRoute()
- chime(0);chime(2,.16);chime(3,.34)
- const lines=[['Someone answered.','原来有人听见了我。'],['It knew every window.','每一扇窗，它都认得。'],['No one is watching now.','终于，所有目光都消失了。']]
- say(...lines[level],2.65)
- stageEvent=4;dirty=true
-}
-function crossThreshold(){
- // The first landing is part of the same mesh. Continue in place with the
- // player's exact heading and held controls, without a cut.
- if(level===0){
-   const keep=[x,y,z,yaw,pitch,eyeYaw,eyePitch,vx,vy]
-   stage(1)
-   ;[x,y,z,yaw,pitch,eyeYaw,eyePitch,vx,vy]=keep
-   return
- }
- const veil=$('curtain')
- veil.style.transition='none';veil.style.opacity='.94'
- requestAnimationFrame(()=>requestAnimationFrame(()=>{veil.style.transition='opacity .53s';veil.style.opacity=0}))
- release();stage(level+1)
-}
-function shine(k){
- lanterns.forEach(({mesh,skins},j)=>{
-   mesh.material.map=skins[k===3||j===k?1:0]
-   mesh.material.color.setScalar(k>=0&&k<3&&k!==j?.34:1)
  })
- lanternGlow.value.set(0,0,0,0)
- if(k>=0&&k<3)lanternGlow.value.set(...[[.52,.06,.12],[.06,.44,.44],[.58,.28,.05]][k],lanterns[k].center.x)
- dirty=true
+ const title=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}))
+ const floor=new T.Mesh(new T.PlaneGeometry(2.16,2.16),new T.MeshBasicMaterial({map:paper(p=>{
+   halo(p,tint+'bc')
+   disc(p,128,128,91,tint,6);disc(p,128,128,101,tint+'99',2)
+   for(let j=0;j<8;j++){p.translate(128,128);p.rotate(Math.PI/4);p.translate(-128,-128);disc(p,128,37,6,'#ffefdc')}
+ }),transparent:true,depthWrite:false}))
+ floor.rotation.x=-Math.PI/2;floor.position.set(u,base+.032,-v)
+ title.position.set(u,base+1.03,-v);title.scale.setScalar(kind==='shard'?.9:1.04)
+ layouts[l].add(title,floor)
+ return {u,v,kind,sign,cell,base,title,floor,tint,l}
 }
-function prepareSong(delay){
- beat=-1;beatAt=clock+delay;dimAt=reply=0;shine(-1)
- mission('记住灯光顺序，再依次点灯')
-}
-function seeLamps(){
- const h=innerHeight,w=innerWidth
- if(Math.hypot(x-23.78,y-5.28)>5.2)return false
- for(const lamp of lanterns){
-   const spot=pixelOf(lamp.center)
-   if(!spot||spot[0]<14||spot[0]>w-14||spot[1]<h*.15||spot[1]>h*.86)return false
- }
- return true
-}
-function playBeat(){
- if(dimAt&&clock>=dimAt){dimAt=0;shine(-1)}
- if(clock<beatAt)return
- if(beat===6){
-   if(!seeLamps())return
-   prepareSong(.48);return
- }
- if(!seeLamps()){
-   if(beat>=0)prepareSong(.72)
-   return
- }
- if(++beat<5){
-   const k=melody[beat]
-   chime(k);shine(k);dimAt=clock+.48;beatAt=clock+.73
- }else{
-   beat=6;beatAt=clock+12
-   mission('按顺序点灯，稍等可重看')
-   dirty=true
- }
-}
-function tapLamp(k){
- if(beat!==6)return
- if(melody[reply]!==k){
-   chime(4);prepareSong(1.45);signal('回声错了，再看一次',1.4);return
- }
- reply++;shine(k);chime(k);dimAt=clock+.25;beatAt=clock+12
- if(reply===5){shine(3);earned()}
-}
-function showPairs(){
- mission('点窗或停在窗光里，找同色窗　'+paired+'/3')
-}
-function galleryGoal(i){
- let closest=null,best=Infinity
- for(const g of gallery){
-   if(g.mode!==0||firstPane>=0&&g.side===gallery[firstPane].side)continue
-   if(!g.route)g.route=distances(g.cell)
-   if(g.route[i]>=0&&g.route[i]<best){best=g.route[i];closest=g}
- }
- if(closest)steer(closest,firstPane<0?'窗光':'寻找'+colors[gallery[firstPane].hue])
-}
-function closePair(){
- gallery[firstPane].mode=gallery[secondPane].mode=0
- firstPane=secondPane=-1
- galleryGoal(ix(x,y));dirty=true
-}
-function openPane(k){
- const g=gallery[k]
- if(secondPane!==-1||g.mode===2)return
- if(Math.hypot(X(g.cell)-x,Y(g.cell)-y)<.68)insidePane=k
- if(g.mode===1){
-    signal('在另一面墙找'+colors[g.hue]+'色的窗')
-    return
- }
- g.mode=1;chime(g.hue)
- if(firstPane===-1){
-   firstPane=k;signal(colors[g.hue]+'　·　另一扇在转角那边',2.4)
- }else if(gallery[firstPane].hue===g.hue){
-   gallery[firstPane].mode=g.mode=2
-   firstPane=-1;paired++;showPairs()
-   signal('窗影相认　'+paired+' / 3',1.8);chime(3,.22)
-   if(paired===3){earned();return}
- }else{
-   secondPane=k;shutAt=clock+1.65;chime(4,.3)
-   signal(colors[gallery[firstPane].hue]+' 与 '+colors[g.hue]+'　·　窗帘又合上了',1.65)
- }
- galleryGoal(ix(x,y))
-}
-function walkByGlass(i){
- if(insidePane>=0){
-    const g=gallery[insidePane]
-    if(Math.hypot(X(g.cell)-x,Y(g.cell)-y)>1.05)insidePane=-1
- }
- for(let k=0;k<gallery.length;k++){
-   const g=gallery[k]
-   if(g.mode===0&&insidePane!==k&&secondPane===-1&&Math.hypot(X(g.cell)-x,Y(g.cell)-y)<.68){
-      // Walking straight through the reflection must not disturb a search.
-      if(Math.hypot(vx,vy)>.05||clock-lastMotion<.48)continue
-      insidePane=k;openPane(k);break
-   }
- }
- if(!solved[1]&&lastCell!==i)galleryGoal(i)
-}
-function animateGlass(){
- if(secondPane>=0&&clock>=shutAt)closePair()
- for(const g of gallery){
-   const end=g.mode?1:0
-   if(g.amount!==end){
-     const delta=Math.min(.09,Math.max(0,clock-(g.lastTime??clock))) * 3.3
-     shadeGlass(g,end?Math.min(1,g.amount+delta):Math.max(0,g.amount-delta))
-     dirty=true
-   }else if(g.mode===2&&folds.getY(g.base)!==2){shadeGlass(g,1);dirty=true}
-   g.lastTime=clock
- }
-}
-function eyeGoal(){
- const mask=eyeSolutions[eyes]
- if(guide&&stepsOnEyes>=4){
-   let best=Infinity,site=null
-   eyeSites.forEach((e,k)=>{
-     if(!(mask>>k&1)||insideEye===k)return
-     const d=Math.hypot(x-e.u,y-e.v)
-     if(d<best){site=e;best=d}
-   })
-   if(site){mission('跟着影子，踩下它脚边的眼纹');steer(site,'影子');return}
- }
- mission('踩眼纹牵动两邻，让所有眼睛闭上')
- steer(centerMark,'眼纹')
-}
-function walkOnEyes(){
- if(insideEye>=0){
-   const e=eyeSites[insideEye]
-   if(Math.hypot(x-e.u,y-e.v)<1.17)return
-   insideEye=-1
- }
- for(let k=0;k<5;k++){
-   const e=eyeSites[k]
-   if(Math.hypot(x-e.u,y-e.v)>.83)continue
-   insideEye=k;stepsOnEyes++;eyes^=links[k];lightEyes(eyes)
-   chime((eyes>>k&1)?2:4)
-   if(!eyes){earned();return}
-   signal('三处光影翻转　·　还亮着 '+countBits(eyes)+' 盏',1.6)
-   break
- }
- eyeGoal()
-}
-function worldStep(i){
- if(solved[level])return
- if(level===1)walkByGlass(i)
- if(level===2)walkOnEyes()
-}
-function worldTimers(){
- if(notice&&clock>=noticeEnd){notice='';dirty=true}
- if(level===1)animateGlass()
- if(solved[level]){
-   if(clock-unlockTime<.7)dirty=true
-   return
- }
- if(level===0)playBeat()
-}
-// Use the furthest visible stretch of the gallery path for the arrow.
-// The straight bearing cuts across the wall at the bend in the upper hall.
-function cornerAhead(i){
- const clear=j=>{
-   const a=X(i),b=Y(i),dx=X(j)-a,dy=Y(j)-b
-   const count=Math.ceil(Math.hypot(dx,dy)*13)
-   let prev=i
-   for(let k=1;k<count;k++){
-     const q=ix(a+dx*k/count,b+dy*k/count)
-     if(!grid[q]||Math.abs(grid[q]-grid[prev])>4)return false
-     prev=q
-   }
-   return true
- }
- if(clear(waypoint))return waypoint
- let q=i,visible=i
- for(let k=1;k<=120&&routeToMark[q]>0;k++){
-   for(const j of [q-1,q+1,q-280,q+280]){
-     if(routeToMark[j]===routeToMark[q]-1&&Math.abs(grid[j]-grid[q])<=4){q=j;break}
-   }
-   if(k===1||k%6===0){
-     if(!clear(q))break
-     visible=q
-   }
+const stations=[
+ [mark(1,20.4,23.7,'source','A','#71fff2'),mark(1,15.1,23.7,'sink','B','#ffcf70')],
+ [mark(1,10.55,21.5,'source','A','#71fff2'),mark(1,14.45,17.15,'sink','B','#ffcf70')]
+]
+const relays=[[11.2,20.5],[5.65,9],[20.5,7.7]].map(([u,v],k)=>mark(2,u,v,'switch',['Ⅰ','Ⅱ','Ⅲ'][k],'#ffcb63'))
+const shards=[[21.3,11.9],[7.95,15.9],[12.5,10.45]].map(([u,v],k)=>mark(k,u,v,'shard','✦','#ff73b6'))
+const secret=mark(3,12.55,19.1,'secret','✦','#ff80bf')
+const havens=[[0,21.55,14.25],[0,24.15,16.2],[0,23.9,19.35],[2,16,16.2],[2,5.4,17.2],[2,8.8,5.2],[2,21.4,12.45]].map(([l,u,v])=>mark(l,u,v,'shade','☾','#93baff'))
+const tokens=[...stations.flat(),...relays,...shards,secret,...havens]
+const watchTexture=paper(p=>{
+ halo(p,'#ff28538c')
+ const lid=new Path2D('M8 130Q126 -14 248 126Q129 263 8 130Z')
+ p.fillStyle='#310e30';p.fill(lid);p.lineWidth=7;p.strokeStyle='#ff6968';p.stroke(lid)
+ disc(p,128,127,53,'#ff4357');disc(p,128,127,30,'#1b0b26');disc(p,111,110,13,'#fff4ae')
+})
+const sentries=[[23.8,6.4,1.45,1.38,0],[23.8,12.98,1.52,1.84,2.1],[24.05,18.05,1.27,2.04,.75]].map(([u,v,s,f,o],k)=>{
+ const h=nightMaps[0][ix(u,v)]/10
+ const sprite=new T.Sprite(new T.SpriteMaterial({map:watchTexture,depthWrite:false}))
+ sprite.position.set(u,h+2.15,-v);sprite.scale.setScalar(1.36)
+ const cone=new T.Mesh(new T.ConeGeometry(1,1,22,1,true).translate(0,-.5,0),new T.MeshBasicMaterial({color:0xfa2149,transparent:true,opacity:.19,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))
+ cone.matrixAutoUpdate=false;cone.frustumCulled=false
+ layouts[0].add(sprite,cone)
+ return {u,v,s,f,o,h,sprite,cone,p:scans.value[k]}
+})
+function scan(dt){
+ let visible=false
+ for(const a of sentries){
+   const d=a.s*Math.sin((clock-entered)*a.f+a.o),w=.8
+   a.p.set(a.u+d,a.v,w)
+   a.cone.matrix.set(w,-d,0,a.u,0,2.28,0,a.h+2.15,0,0,.92,-a.v,0,0,0,1)
+   a.cone.matrixWorldNeedsUpdate=true
+   if(Math.hypot((x-a.u-d)/w,(y-a.v)/.92)<1)visible=true
  }
  return visible
 }
-function worldGoal(i,angle){
- if(level===1&&i!==lastCell)turnCell=cornerAhead(i)
- if(notice&&level<3)return notice
- if(!level&&!solved[0]){
-   C.updateMatrixWorld()
-   if(seeLamps()){
-     if(beat===6)return '点亮纸灯　'+reply+' / 5'
-     return beat<0?'留意前方三盏灯':'记住顺序　'+(beat+1)+' / 5'
-   }
-   if(Math.abs(y-5.28)<1.1)return '离灯太近，退回阶梯下方'
-   if(routeToMark[i]<16){
-      const offset=Math.atan2(23.78-x,5.28-y)-eyeYaw
-      if(Math.cos(offset)<.85)return Math.sin(offset)>0?'↱　向右看灯串':'↰　向左看灯串'
-      return eyePitch>.5?'向下看灯串':'抬头看灯串'
-   }
- }
- if(level===2&&!solved[2]&&waypoint===centerMark.cell&&Math.hypot(x-eyeOrigin[0],y-eyeOrigin[1])<4.8){
-   return '还亮着 '+countBits(eyes)+' 盏'+(!guide&&stepsOnEyes>=4?'　·　寻路可提示':'')
- }
- if(level===1&&turnCell!==waypoint){
-   const bearing=Math.atan2(X(turnCell)-x,Y(turnCell)-y)-eyeYaw
-   angle=Math.atan2(Math.sin(bearing),Math.cos(bearing))
- }
- const meters=level===2?Math.hypot(X(waypoint)-x,Y(waypoint)-y):routeToMark[i]/10
- return (Math.abs(angle)<.45?'↑':angle>0?'↱':'↰')+'　'+markName+'　'+Math.ceil(meters)+' m'
+// A second paper cutout is independently animated for the player's decoy.
+const lureShape=actor.clone();lureShape.material=actor.material.clone()
+lureShape.material.uniforms.sheet.value=poses;S.add(lureShape)
+function silhouette(who,u,v,pose,opacity,h=2.03){
+ who.visible=true;who.position.set(u,grid[ix(u,v)]/10-.03,-v)
+ who.rotation.y=Math.atan2(x-u,v-y);who.scale.setScalar(h)
+ who.material.uniforms.pose.value=pose;who.material.uniforms.opacity.value=opacity
 }
-// Hit testing happens on tap release. Dragging, moving with the other thumb,
-// an intervening wall, and objects behind the camera never count as taps.
-const sight=new T.Raycaster()
-function touchWorld(u,v){
- if(!playing||cinema||level>1||solved[level])return false
- C.updateMatrixWorld()
- sight.setFromCamera(new T.Vector2(u/innerWidth*2-1,1-v/innerHeight*2),C)
- const objects=level?gallery:lanterns
- let best=Infinity,id=-1
- objects.forEach((g,k)=>{
-   const p=pixelOf(g.center)
-   if(!p)return
-   const distance=C.position.distanceTo(g.center)
-   if(distance>(level?5.9:5.25))return
-   const scale=innerHeight*.742/distance
-   let value
-   if(!level||lite){
-     const a=level?.72:.34,b=level?1.13:.43
-     value=Math.hypot((u-p[0])/Math.max(23,a*scale),(v-p[1])/Math.max(23,b*scale))
-   }else{
-     const axis=g.side?'x':'z',dir=sight.ray.direction
-     const t=(g.center[axis]-C.position[axis])/dir[axis]
-     if(t<=0||!isFinite(t))return
-     const hit=sight.ray.at(t,new T.Vector3())
-     value=Math.max(Math.hypot(hit.x-g.center.x,hit.z-g.center.z)/.87,Math.abs(hit.y-g.h)/1.44)
+
+
+// Project the same game objects when a device falls back to the 2D renderer.
+function liteWorld(c,w,h){
+ const horizon=h*(.5+Math.tan(eyePitch)*.7),f=h*.74
+ const stamp=(u,v,z,h0,p)=>{
+   const a=u-x,b=v-y,s=Math.sin(eyeYaw),co=Math.cos(eyeYaw),d=a*s+b*co
+   if(d<.27||d>14||!clearPath(x,y,u,v))return
+   const n=h0*f/d
+   c.drawImage(p,w/2+(a*co-b*s)*f/d-n/2,horizon-(z-C.position.y)*f/d-n/2,n,n)
+ }
+ for(const t of tokens)if(t.l===level&&t.title.visible)stamp(t.u,t.v,t.title.position.y,1,t.title.material.map.image)
+ if(level===0)for(const a of sentries){
+   stamp(a.u,a.v,a.h+2.15,1.5,watchTexture.image)
+   const u=Math.max(a.u-.69,Math.min(a.u+.69,a.p.x))
+   stamp(u,a.v,a.h+.35,1.56,watchTexture.image)
+ }
+}
+
+const motionSafe=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const ahead=[-1,1,-280,280], queueAI=new Int32Array(78400), aiDist=new Int32Array(78400)
+let stamina=1,tired=false,sprinting=false,blink=null,blinkReady=0,decoy=null,decoyReady=0,strobe=0,exposure=0,hidden=false
+let beast=null,heartbeat=0,failedAt=-1,rescue=0,blurAmount=0
+const clamp01=a=>Math.max(0,Math.min(1,a))
+const gapTo=(a,u=x,v=y)=>Math.hypot(a.u-u,a.v-v)
+function audioNote(hz,to,duration,vol,delay=0){
+ if(!wantsAudio()||!master||!ac||ac.state!=='running')return
+ const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime+delay
+ o.type='sine';o.frequency.setValueAtTime(hz,now);o.frequency.exponentialRampToValueAtTime(to,now+duration)
+ g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(vol,now+.012)
+ g.gain.exponentialRampToValueAtTime(.0001,now+duration)
+ o.connect(g);g.connect(master);o.start(now);o.stop(now+duration+.01)
+}
+function ding(big=false){
+ audioNote(440,441,.38,.079)
+ audioNote(659,660,.54,.053,.088)
+ if(big)audioNote(880,880,.65,.05,.2)
+ strobe=.35
+}
+function control(){
+ const a=dx+Number(!!keys.KeyD)-Number(!!keys.KeyA)
+ const b=dy+Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown))
+ const len=Math.hypot(a,b),q=Math.max(len,1)
+ return [a/q,b/q,len]
+}
+function useSkill(dash){
+ if(!playing||cinema||failedAt>=0||level===3)return
+ if(dash){
+   if(clock<blinkReady||blink)return
+   const [a,b,r]=control(),d=eyeYaw+(r>.12?Math.atan2(a,b):0)
+   blink={u:Math.sin(d),v:Math.cos(d),t:0}
+   blinkReady=clock+2.3;vx=vy=0
+   audioNote(330,48,.24,.105)
+ }else{
+   if(level===1||clock<decoyReady)return
+   decoy={u:x,v:y,end:clock+3.15}
+   decoyReady=clock+7.2
+   audioNote(170,640,.36,.074);audioNote(200,440,.26,.048,.1)
+   if(beast)beast.routeAt=0
+   cue('留下分身，趁现在离开',1.25)
+ }
+ dirty=true
+}
+$('dash').onclick=()=>useSkill(true)
+$('lure').onclick=()=>useSkill(false)
+function walk(dt){
+ const [a,b,r]=control()
+ if(stamina>.28)tired=false
+ sprinting=level!==3&&!blink&&!tired&&r>.74&&!!(keys.ShiftLeft||keys.ShiftRight||Math.hypot(dx,dy)>.94)
+ const pace=sprinting?3.85:2.4,accel=1-Math.exp(-(r?35:68)*dt)
+ vx+=(a*pace-vx)*accel;vy+=(b*pace-vy)*accel
+ const turn=1-Math.exp(-dt*58)
+ eyeYaw+=(yaw-eyeYaw)*turn;eyePitch+=(pitch-eyePitch)*turn
+ let du=(vx*Math.cos(eyeYaw)+vy*Math.sin(eyeYaw))*dt,dv=(vy*Math.cos(eyeYaw)-vx*Math.sin(eyeYaw))*dt
+ if(blink){
+   const next=Math.min(1,blink.t+dt/.215),delta=1.98*((1-blink.t)**2-(1-next)**2)
+   du=blink.u*delta;dv=blink.v*delta;blink.t=next
+   if(next>=1)blink=null
+ }
+ const n=Math.max(1,Math.ceil(Math.hypot(du,dv)/.047)),oldX=x,oldY=y
+ for(let k=0;k<n;k++){move(x+du/n,y);move(x,y+dv/n)}
+ const distance=Math.hypot(x-oldX,y-oldY)
+ stamina=clamp01(stamina+(sprinting&&distance>.001?-.235:.158)*dt)
+ if(!stamina)tired=true
+ if(motionSafe){
+   blurAmount+=((blink?6:sprinting&&distance>.001?3:0)-blurAmount)*(1-Math.exp(-dt*14))
+   if(Math.abs(C.fov-68-blurAmount)>.02){C.fov=68+blurAmount;C.updateProjectionMatrix()}
+ }
+ return distance
+}
+function clearPath(u,v,a,b){
+ const n=Math.ceil(Math.hypot(a-u,b-v)*17)
+ let prev=grid[ix(u,v)]
+ for(let k=1;k<=n;k++){
+   const h=grid[ix(u+(a-u)*k/n,v+(b-v)*k/n)]
+   if(!h||Math.abs(h-prev)>4)return false
+   prev=h
+ }
+ return true
+}
+// Rebuild the chase field only when a corner actually obstructs sight.
+// Stop at the pursuer, reuse the two typed arrays for the whole game.
+function followField(start,end){
+ aiDist.fill(-1);aiDist[end]=0;queueAI[0]=end
+ for(let r=0,w=1;r<w;r++){
+   const i=queueAI[r]
+   if(i===start)return
+   for(const j of ahead){
+     const b=i+j
+     if(grid[b]&&aiDist[b]<0&&Math.abs(grid[i]-grid[b])<=4){aiDist[b]=aiDist[i]+1;queueAI[w++]=b}
    }
-   if(value<=1&&value<best){best=value;id=k}
+ }
+}
+function summon(){
+ let start=level===2?ix(21.9,22.1):nearest(x*10,(y-4.15)*10)
+ if(dist[start]<0||Math.hypot(x-X(start),y-Y(start))<3){
+   start=nearest(56,206)
+   if(level===0)start=nearest(238,24)
+ }
+ beast={u:X(start),v:Y(start),routeAt:0,rest:0,lost:0,seen:clock,steps:0}
+ audioNote(148,39,.82,.19)
+ cue(level===2?'它醒了，快去踩金色开关':'被发现了！用分身引开它',1.45)
+ mixScene(.24)
+}
+function endHunt(){
+ beast=null;danger.value.z=0;actor.visible=false
+ mixScene(.35)
+}
+function hunt(dt){
+ const e=beast
+ if(!e)return
+ const bait=!!decoy,a=bait?decoy.u:x,b=bait?decoy.v:y
+ const range=Math.hypot(e.u-a,e.v-b),visible=clearPath(e.u,e.v,a,b)
+ if(visible&&!hidden&&!bait)e.seen=clock
+ const safe=hidden&&!bait
+ if(safe||bait||!visible||range>8)e.lost+=dt
+ else e.lost=0
+ if(level===0&&e.lost>(safe?.92:2.25)){
+   endHunt();cue('甩掉了它',1.3);return
+ }
+ const current=ix(e.u,e.v)
+ let u=a,v=b
+ if(!visible){
+   if(e.routeAt<=clock||aiDist[current]<0){
+     followField(current,ix(a,b));e.routeAt=clock+.22
+   }
+   let cell=current
+   for(let n=0;n<9&&aiDist[cell]>0;n++){
+     const j=ahead.map(k=>cell+k).find(i=>aiDist[i]===aiDist[cell]-1&&Math.abs(grid[i]-grid[cell])<=4)
+     if(j==null||!clearPath(e.u,e.v,X(j),Y(j)))break
+     cell=j
+   }
+   u=X(cell);v=Y(cell)
+ }else e.routeAt=0
+ const d=Math.hypot(u-e.u,v-e.v)
+ const speed=level===2?Math.max(1.98,2.28+relayCount*.15-Math.min(.39,rescue*.13)):2.32
+ if(!safe&&clock>=e.rest&&d>.01&&range>.18){
+   const step=Math.min(1,speed*dt/d)
+   e.u+=(u-e.u)*step;e.v+=(v-e.v)*step;e.steps+=step*d
+ }else if(safe)e.rest=clock+.85
+ if(bait&&range<.9)e.rest=Math.max(e.rest,decoy.end+.4)
+ const gap=gapTo(e)
+ danger.value.set(e.u,e.v,1)
+ silhouette(actor,e.u,e.v,clock<e.rest||safe?6:1+Math.floor(e.steps*3)%4,1,2.24)
+ if(!bait&&!safe&&clock>=e.rest&&gap<.63&&visible&&!blink){fail('影子追上了你');return}
+ if(clock>heartbeat){
+   const intensity=clamp01(1-gap/11)
+   heartbeat=clock+.93-intensity*.57
+   audioNote(122,48,.17,.04+.16*intensity)
+   audioNote(92,46,.16,.03+.1*intensity,.14)
+   playClip('steps',.9,.4,.1+intensity*.32,.79,Math.sin(Math.atan2(e.u-x,e.v-y)-eyeYaw))
+ }
+}
+function resetMotion(){
+ blink=null;decoy=null;stamina=1;tired=sprinting=false;blinkReady=decoyReady=0
+ hidden=false;exposure=strobe=blurAmount=0;danger.value.z=0
+ beast=null;lureShape.visible=actor.visible=false
+ C.fov=68;C.updateProjectionMatrix()
+}
+function updateMeasures(dt){
+ const dash=$('dash'),lure=$('lure')
+ dash.classList.toggle('spent',clock<blinkReady)
+ lure.classList.toggle('spent',clock<decoyReady)
+ dash.style.setProperty('--charge',Math.round(360*clamp01(1-(blinkReady-clock)/2.3))+'deg')
+ lure.style.setProperty('--charge',Math.round(360*clamp01(1-(decoyReady-clock)/7.2))+'deg')
+ const bar=$('energy').firstElementChild
+ bar.style.transform='scaleX('+stamina+')';bar.style.background=tired?'#ff617b':sprinting?'#ffcc6f':'#86edda'
+ strobe=Math.max(0,strobe-dt)
+ const d=beast?clamp01(1-gapTo(beast)/7):0
+ const red=exposure>0||beast
+ $('danger').style.opacity=red?Math.min(1,.17+d*.6+exposure*1.2):blink?.52:strobe
+ $('danger').classList.toggle('alarm',!!red)
+ $('pad').classList.toggle('running',sprinting)
+}
+
+
+let waypoint,routeToMark,markName,notice='',noticeEnd=0,revision=0
+let solved=[false,false,false],shardMask=0,relayMask=0,relayCount=0,pair=0
+let past=[],echo=null,windowStart=-1,windowEnd=0,armed=false
+let remaining=70,started=false,lastCheck=null,doorState=[]
+const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1)
+function cue(note,sec=2){notice=note;noticeEnd=clock+sec;dirty=true}
+function mission(s){if($('mission').textContent!==s)$('mission').textContent=s}
+function steer(cell,name){
+ if(cell!==waypoint){routeToMark=cell===target?dist:distances(cell);lastCell=-1;waypoint=cell}
+ markName=name
+}
+function plan(){
+ doorState=[level===1&&pair<1,level===1&&pair<2,level===2&&relayCount>=1,level===2&&relayCount>=2]
+ grid=nightMaps[level].slice()
+ doors.forEach((g,i)=>{
+   g.visible=doorState[i]
+   if(g.visible)carve(grid,gates[i])
  })
- if(id<0)return false
- const center=objects[id].center
- sight.set(C.position,center.clone().sub(C.position).normalize())
- sight.far=C.position.distanceTo(center)-.04
- if(sight.intersectObject(building,false).length)return false
- if(level===0)tapLamp(id)
- else openPane(id)
- dirty=true;return true
+ const [m,a,b,u,v]=stages[level]
+ target=nearest(u,v);dist=distances(target);waypoint=-1;lastCell=-1;revision++
+ if(beast){
+   if(!grid[ix(beast.u,beast.v)]){
+     const n=nearest(beast.u*10,beast.v*10);beast.u=X(n);beast.v=Y(n)
+   }
+   beast.routeAt=0
+ }
 }
+function restart(){
+ solved.fill(false);shardMask=relayMask=relayCount=pair=rescue=0;lastCheck=null
+}
+function checkpoint(u=x,v=y){
+ lastCheck={l:level,u,v,yaw:eyeYaw,pitch:eyePitch}
+}
+function fail(msg){
+ if(failedAt>=0||cinema)return
+ failedAt=clock;release();quiet();$('caught').textContent=msg+'　·　回到存档点';$('caught').hidden=false
+}
+function respawn(){
+ if(level===2)rescue++
+ stage(level);unlockSound();dirty=true
+}
+function enterWorld(){
+ failedAt=-1;$('caught').hidden=true
+ resetMotion();mixScene(.22)
+ armed=started=false;echo=null;past=[];windowStart=-1;windowEnd=0
+ notice='';noticeEnd=0;remaining=70+Math.min(rescue*5,15)
+ layouts.forEach((g,l)=>g.visible=l===level)
+ $('skills').hidden=level===3;$('lure').hidden=level===1
+ $('energy').hidden=level===3
+ $('cue').textContent='';$('danger').style.opacity=0
+ $('hud').classList.remove('out')
+ if(level===0){scan(0);steer(target,'平台')}
+ if(level===1)pickPair()
+ if(level===2)chooseRelay()
+ if(level===3)steer(target,'光门')
+ present()
+}
+function present(){
+ const names=['躲避目光','四秒回声','失控','天井']
+ const chapterCount=level===1?'  '+pair+'/2':level===2?'  '+relayCount+'/3':''
+ $('zone').textContent='0'+(level+1)+'　/　'+names[level]+chapterCount
+ for(let j=0;j<3;j++)$('collect').children[j].classList.toggle('found',!!(shardMask&(1<<j)))
+ $('collect').setAttribute('aria-label','已找到 '+count(shardMask)+' 张记忆')
+ if(!level)mission('避开红光，穿过楼梯与长廊')
+ if(level===2)mission(solved[2]?'穿过金色光印逃出去':'踩亮三座金色开关，躲开影子')
+ if(level===3)mission(shardMask===7?'三张记忆齐了，寻找粉色星星':'走入光门，或背对它停留')
+ mint.color.setHex(0xffda86)
+}
+function collect(){
+ const shard=shards[level]
+ if(shard&&!(shardMask&(1<<level))&&gapTo(shard)<.76&&clearPath(x,y,shard.u,shard.v)){
+   shardMask|=1<<level;ding(true);present()
+   cue('记忆  '+count(shardMask)+' / 3　'+['没有寄出的信','幕后的照片','无名的票根'][level],2.1)
+ }
+}
+function stealth(dt){
+ const watched=scan(dt)
+ exposure=decoy||hidden?0:Math.max(0,exposure+(watched&&!blink?dt:-dt*1.7))
+ if(exposure>.26&&!beast&&!decoy){summon();exposure=0}
+ if(y>=9.35&&(!lastCheck||lastCheck.l!==0||lastCheck.v<9)){
+   checkpoint(23.98,9.35);cue('已存档　·　粉色星星是记忆')
+ }
+ if(y>=16.35&&(!lastCheck||lastCheck.v<16))checkpoint(24.1,16.38)
+ if(beast&&y>19.75)mission('躲进蓝色月影停住，或留下分身')
+ else if(beast)mission('用分身引开它，或躲进蓝色月影')
+ else if(y>9.35)mission('蓝色月影能藏身，沿楼梯去光印')
+ else mission('避开红光，穿过楼梯与长廊')
+ solved[0]=!beast&&y>18.9
+}
+function pickPair(){
+ if(pair>=2){solved[1]=true;mission('闸门已开，穿过光印');steer(target,'光印');return}
+ steer(stations[pair][0].cell,'踏上 A')
+ mission(pair?'绕过隔墙，让回声站在 A 上':'先踩蓝色 A，影子会晚四秒跟来')
+}
+function replayStep(){
+ // Record time rather than frames, including time spent looking at the plates.
+ const tail=past[past.length-1]
+ if(!tail||clock-tail.t>=.016)past.push({t:clock,u:x,v:y})
+ const t=clock-4
+ while(past.length>1&&past[1].t<=t)past.shift()
+ if(past.length&&past[0].t<=t){
+   const p=past[0],q=past[1]||p,k=p===q?0:clamp01((t-p.t)/(q.t-p.t))
+   echo={u:p.u+(q.u-p.u)*k,v:p.v+(q.v-p.v)*k}
+   silhouette(actor,echo.u,echo.v,Math.hypot(q.u-p.u,q.v-p.v)>.001?1+(Math.floor(clock*6)%4):5,.78*clamp01((gapTo(echo)-.4)/.78),1.93)
+ }
+ if(pair>=2)return
+ const [A,B]=stations[pair],onA=gapTo(A)<.81,onB=gapTo(B)<.81
+ const together=echo&&gapTo(A,echo.u,echo.v)<.84
+ if(onA){
+   if(!armed){
+     armed=true;windowStart=clock+4;audioNote(330,620,.28,.095)
+     steer(B.cell,'踩住 B');mission('你站在 B，等四秒前的自己踩住 A')
+   }
+   windowEnd=clock+4.03
+ }
+ if(onB&&together&&armed){
+   pair++;armed=false;windowStart=-1;ding(true);checkpoint()
+   plan();present();pickPair();cue(pair===2?'第二扇闸门已开':'第一扇闸门已开　·　已存档')
+   return
+ }
+ if(armed&&!together&&clock>windowEnd+.1&&!onA){
+   armed=false;pickPair();cue('回声错过了，站在 A 久一点再出发',2.1)
+ }
+}
+function chooseRelay(){
+ if(relayCount===3){
+   solved[2]=true;steer(target,'逃往光印');return
+ }
+ // Prefer a reachable switch and keep the chosen route until activated.
+ const field=distances(ix(x,y))
+ let best=Infinity
+ relays.forEach((p,j)=>{
+   if(relayMask&(1<<j)||field[p.cell]<0||field[p.cell]>=best)return
+   best=field[p.cell];steer(p.cell,'开关 '+p.sign)
+ })
+}
+function pursuit(dt,moved){
+ if(!started&&(moved>.004||clock-entered>4.5)){started=true;summon()}
+ if(!started)return
+ remaining-=dt
+ if(remaining<=0){fail('灯光熄灭了');return}
+ relays.forEach((p,j)=>{
+   if(relayMask&(1<<j)||gapTo(p)>.87||!clearPath(x,y,p.u,p.v))return
+   relayMask|=1<<j;relayCount=count(relayMask);ding(true)
+   stamina=1;blinkReady=clock;remaining+=4
+   plan();checkpoint();chooseRelay();present()
+   cue((relayCount===3?'出口已开':'闸门落下，路线改变')+'　+4 秒',1.5)
+   if(beast)beast.rest=clock+1.1
+ })
+}
+function showTokens(){
+ for(const t of tokens){
+   if(t.l!==level)continue
+   const j=relays.indexOf(t)
+   const visible=t.kind==='shard'?!(shardMask&(1<<level)):t===secret?shardMask===7:
+     j>=0?!(relayMask&(1<<j)):t.kind==='shade'||stations[pair]?.includes(t)
+   t.floor.visible=t.title.visible=!!visible
+   if(!visible)continue
+   const d=gapTo(t),focus=t.cell===waypoint
+   t.title.material.opacity=clamp01((d-.34)*2)*clamp01((17-d)*.35)
+   t.title.position.y=t.base+(t.kind==='shade'?.65:1.08)+.073*Math.sin(clock*2.9+t.u)
+   t.floor.material.opacity=focus?.91+.085*Math.sin(clock*6):.65
+   if(level===1&&t.kind==='source'&&echo&&gapTo(t,echo.u,echo.v)<.84)t.floor.material.opacity=1
+ }
+}
+function stepWorld(dt,moved){
+ hidden=havens.some(o=>o.l===level&&gapTo(o)<.81&&clearPath(o.u,o.v,x,y))&&clock-lastMotion>.23&&moved<.0001
+ if(decoy&&decoy.end<=clock)decoy=null
+ lureShape.visible=false
+ if(decoy)silhouette(lureShape,decoy.u,decoy.v,5,.7,2.06)
+ collect()
+ if(level===0){
+   stealth(dt)
+   if(!beast&&travel<.3&&clock-entered>2.8&&clock-entered<8){
+     mission(mobileDevice?'左手移动，右手转向，推满冲刺':'WASD 移动，拖动转向，Shift 冲刺')
+   }
+ }
+ if(level===1)replayStep()
+ if(level===2)pursuit(dt,moved)
+ if(level===3&&shardMask===7&&gapTo(secret)<.78){startEnding(true,true);return}
+ if(failedAt>=0)return
+ hunt(dt)
+ showTokens();updateMeasures(dt)
+}
+function goalText(i){
+ const q=routeToMark[i]
+ let j=i
+ for(let k=0;k<13&&routeToMark[j]>0;k++){
+   const next=ahead.map(n=>j+n).find(n=>routeToMark[n]===routeToMark[j]-1&&Math.abs(grid[n]-grid[j])<=4)
+   if(next===undefined)break
+   j=next
+ }
+ const direct=clearPath(x,y,X(waypoint),Y(waypoint))
+ if(direct)j=waypoint
+ const a=Math.atan2(X(j)-x,Y(j)-y)-eyeYaw
+ const arrow=Math.cos(a)<-.7?'↶':Math.cos(a)>.87?'↑':Math.sin(a)>0?'↱':'↰'
+ const m=Math.max(0,Math.ceil(direct?Math.hypot(x-X(j),y-Y(j)):q/10))
+ let text=arrow+'　'+markName+'  '+m+' m'
+ if(armed){
+   const s=windowStart-clock
+   if(s>0)text=(gapTo(stations[pair][1])<.81?'在 B 等待':arrow+'  去 B')+'　'+s.toFixed(1)+' 秒'
+   else text='回声在 A　'+Math.max(0,windowEnd-clock).toFixed(1)+' 秒'
+ }
+ if(level===2)text=Math.ceil(Math.max(0,remaining))+'s　·　'+text
+ if(level===0&&beast&&y>19.05)text='甩掉影子才能离开'
+ const tip=clock<noticeEnd?notice:hidden?'月影隐匿中':beast?(decoy?'分身引诱中':'影子距离 '+gapTo(beast).toFixed(1)+' 米'):exposure>0?'快离开红光':''
+ const el=$('cue')
+ if(el.textContent!==tip)el.textContent=tip
+ return text
+}
+function drawSymbols(c,U,V,s,circle,line){
+ for(const t of tokens){
+   if(t.l!==level||!t.floor.visible)continue
+   const a=U(t.u),b=V(t.v),r=t.kind==='shade'?2.15:3.65
+   circle(a,b,r+.75,'#130d2b');circle(a,b,r,t.tint)
+   if(t.kind!=='shade'){
+     c.fillStyle='#211336';c.textAlign='center';c.textBaseline='middle';c.font='bold 5.6px Arial';c.fillText(t.sign,a,b+.35)
+   }
+ }
+ if(level===0)for(const {p} of sentries)circle(U(p.x),V(p.y),s*.85,'#ff3854c2')
+ if(beast)circle(U(beast.u),V(beast.v),3.75,'#ff395d')
+ if(echo||decoy){const d=echo||decoy;circle(U(d.u),V(d.v),3,'#64fff3')}
+}
+function nextChapter(){
+ const veil=$('curtain')
+ veil.style.transition='none';veil.style.opacity='.94'
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{veil.style.transition='opacity .48s';veil.style.opacity=0}))
+ lastCheck=null;release();stage(level+1)
+}
+
 
 // North is +Y on the navigation grids. Bake each walkable floor only once.
 // A little camera lead keeps the arrow moving inside the frame as the map pans.
 const drawMap=(()=>{
  const paper=$('minimap'),c=paper.getContext('2d')
- const atlas=[],views=[[21.3,7.3,14],[16.8,17.2,18],[13.55,12.85,18],[10,19.5,11]]
+ let planImage,painted=-1
+ const views=[[22.7,11,16],[16.8,19.2,21],[13.55,12.85,24],[10,19.5,11]]
  const scratch=new T.Matrix4(),size=paper.width
- let lastX,lastY,lastTurn,lastState
+ 
  function bakeFloor(floor){
    const f=document.createElement('canvas'),s=280
    f.width=f.height=s
    const ctx=f.getContext('2d'),im=ctx.createImageData(s,s),p=im.data
-   const open=maps[floor]
+   const open=grid
    for(let i=0;i<open.length;i++){
      if(!open[i])continue
      const h=open[i],row=i/s|0,col=i%s,ptr=((s-1-row)*s+col)*4
@@ -1796,10 +1751,8 @@ const drawMap=(()=>{
    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=tone;c.lineWidth=r;c.stroke()
  }
  function paint(){
-   const state=[level,waypoint,guide,eyes,firstPane,secondPane,paired,solved[level]].join('/')
-   if(state===lastState&&lastX===x&&lastY===y&&lastTurn===eyeYaw)return
-   lastState=state;lastX=x;lastY=y;lastTurn=eyeYaw
-   const floor=stages[level][0],back=atlas[floor]||(atlas[floor]=bakeFloor(floor))
+   if(painted!==revision){planImage=bakeFloor(level);painted=revision}
+   const back=planImage
    const [focusX,focusY,span]=views[level],cap=span*.26
    const midX=x+cap*Math.tanh((focusX-x)*.58/cap),midY=y+cap*Math.tanh((focusY-y)*.58/cap)
    const scale=100/span,U=a=>50+(a-midX)*scale,V=b=>50+(midY-b)*scale
@@ -1811,6 +1764,16 @@ const drawMap=(()=>{
    const spacing=scale*2
    for(let n=(U(0)%spacing);n<100;n+=spacing)line(n,0,n,100,'#e1dafa14',.5)
    for(let n=(V(28)%spacing);n<100;n+=spacing)line(0,n,100,n,'#e1dafa14',.5)
+   if(!guide&&level<3){
+     let j=ix(x,y)
+     c.beginPath();c.moveTo(px,py)
+     for(let n=0;n<70&&routeToMark[j]>0;n++){
+       const k=ahead.find(k=>routeToMark[j+k]===routeToMark[j]-1&&Math.abs(grid[j+k]-grid[j])<=4)
+       if(k===undefined)break
+       j+=k;if(n%3===0||j===waypoint)c.lineTo(U(X(j)),V(Y(j)))
+     }
+     c.setLineDash([1,2.6]);c.lineWidth=1.3;c.strokeStyle='#ffe9b5ad';c.stroke();c.setLineDash([])
+   }
    if(guide){
      c.beginPath();c.moveTo(px,py)
      for(let j=0;j<trail.count;j++){
@@ -1819,25 +1782,8 @@ const drawMap=(()=>{
      }
      c.setLineDash([1.45,2.4]);c.lineWidth=1.6;c.strokeStyle='#ffe19b';c.stroke();c.setLineDash([])
    }
-   if(level===0){
-     for(const lamp of lanterns)circle(U(lamp.center.x),V(-lamp.center.z),1.52,solved[0]?'#8ae0df':'#f997b2')
-   }else if(level===1){
-     for(const g of gallery){
-       const a=U(g.x),b=V(g.y),w=g.side?0:2.55,h=g.side?2.55:0
-       line(a-w,b-h,a+w,b+h,'#151329',3.6)
-       line(a-w,b-h,a+w,b+h,g.mode===2?'#76eed2':g.mode===1?'#ffe9aa':'#fa97bb',2.2)
-     }
-   }else if(level===2&&!solved[2]){
-     c.beginPath()
-     for(const e of eyeSites)c.lineTo(U(e.u),V(e.v))
-     c.closePath();c.strokeStyle='#ffe6bc78';c.lineWidth=.85;c.stroke()
-     eyeSites.forEach((e,k)=>{
-       const u=U(e.u),v=V(e.v),on=eyes>>k&1
-       circle(u,v,2.5,on?'#ffc271':'#271d48')
-       circle(u,v,2.65,on?'#ffebbc':'#8fc5e2',.86)
-     })
-   }
-   if(waypoint===target){
+   drawSymbols(c,U,V,scale,circle,line)
+   if(waypoint===target && (level!==2||solved[2])){
      const u=U(X(target)),v=V(Y(target))
      circle(u,v,4,'#1c103c')
      circle(u,v,3,'#9bffea',1.25)
@@ -1866,34 +1812,27 @@ function distances(target){
  return dist
 }
 function stage(l){
- dirty=true;level=l;let [m,a,b,u,w,name,msg]=stages[l];grid=maps[m]
- if(!anchors[l])anchors[l]=[nearest(u,w),nearest(a,b)]
- target=anchors[l][0];let start=anchors[l][1]
- dist=routes[l]||(routes[l]=distances(target))
- console.log('route',l,start,target,dist[start],grid[start],grid[target])
- if(dist[start]<0)throw Error('unreachable '+l)
- x=X(start);y=Y(start);z=grid[start]/10;yaw=Math.atan2(X(target)-x,Y(target)-y);pitch=l===0?.12:-.14;eyeYaw=yaw;eyePitch=pitch;vx=vy=0;lastCell=-1
+ dirty=true;level=l;plan()
+ const [,a,b]=stages[l],point=lastCheck&&lastCheck.l===l?lastCheck:null
+ const here=nearest(point?point.u*10:a,point?point.v*10:b)
+ x=X(here);y=Y(here);z=grid[here]/10
+ yaw=eyeYaw=point?point.yaw:[.01,-.16,-1.29,.09][l]
+ pitch=eyePitch=point?point.pitch:[.18,-.1,-.14,-.03][l]
+ vx=vy=0;lastCell=-1
  if(l===3)doorLight.set(X(target),grid[target]/10+.14,-Y(target));else doorLight.set(-99,-99,-99)
  ring.position.set(X(target),grid[target]/10+1.15,-Y(target))
- chapter(l)
- enterWorld()
+ chapter(l);enterWorld()
 }
-function move(a,b){let i=ix(a,b),j=ix(x,y);if(dist[i]>=0&&Math.abs(grid[i]-grid[j])<=4){x=a;y=b}}
+function move(a,b){let i=ix(a,b),j=ix(x,y);if(grid[i]&&Math.abs(grid[i]-grid[j])<=4){x=a;y=b}}
 function update(dt,t){
- const oldX=x,oldY=y
- yaw+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*dt*1.8
- let a=dx+(keys.KeyD?1:0)-(keys.KeyA?1:0),b=dy+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)
- if(clock<stepUntil&&!left){a=tapX;b=tapY}
- let response=1-Math.exp(-dt*24),speed=1.9/Math.max(1,Math.hypot(a,b))
- vx+=(a*speed-vx)*response;vy+=(b*speed-vy)*response
- let look=1-Math.exp(-dt*32);eyeYaw+=(yaw-eyeYaw)*look;eyePitch+=(pitch-eyePitch)*look
- let c=Math.cos(eyeYaw),s=Math.sin(eyeYaw),steps=Math.ceil(dt*40)||1
- for(let k=0;k<steps;k++){move(x+(vx*c+vy*s)*dt/steps,y);move(x,y+(vy*c-vx*s)*dt/steps)}
- let i=ix(x,y);z+=(grid[i]/10-z)*(1-Math.exp(-12*dt))
+ yaw+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*dt*2.42
+ const moved=walk(dt)
+ let i=ix(x,y);z+=(grid[i]/10-z)*(1-Math.exp(-15*dt))
  C.position.set(x,z+1.48,-y);C.rotation.set(eyePitch,-eyeYaw,0,'YXZ')
  skyline.position.copy(C.position)
  lightPos.set(x,z+1.25,-y-.64)
- if(playing&&level<3)worldStep(i)
+ if(playing)stepWorld(dt,moved)
+ if(cinema||failedAt>=0)return
  let range=Math.hypot(X(waypoint)-x,Y(waypoint)-y)
  const size=Math.min(1,Math.max(0,5.5-range))*Math.min(1,range*.62)
  ring.visible=waypoint===target&&level!==3&&range<5.5;ring.scale.setScalar(size)
@@ -1904,13 +1843,13 @@ function update(dt,t){
    portal.rotation.y=0
  }
  let angle=Math.atan2(X(waypoint)-x,Y(waypoint)-y)-eyeYaw;angle=Math.atan2(Math.sin(angle),Math.cos(angle))
- if(playing)storyUpdate(dt,i,Math.hypot(x-oldX,y-oldY),range,angle)
+ if(playing)storyUpdate(dt,i,moved,range,angle)
  if(cinema)return
- let label=worldGoal(i,angle)
+ let label=goalText(i)
  if(label!==lastLabel){$('goal').textContent=lastLabel=label}
- if(dist[i]<=11){
+ if(dist[i]>=0&&dist[i]<=9){
   if(level===3){startEnding(false);return}
-  if(solved[level]&&clock>=unlockTime+.48){crossThreshold();update(0,t);return}
+  if(solved[level]&&!(level===0&&beast)){nextChapter();update(0,t);return}
  }
  if(lastCell!==i){
  lastCell=i;trail.count=0
@@ -1943,67 +1882,63 @@ for(const button of document.querySelectorAll('button')){
 }
 $('enter').onclick=()=>{
  if(mode!==1){
-   clock=0;replay=endings!==0;newPuzzles();stage(0)
+   clock=0;replay=endings!==0;restart();stage(0)
    $('guide').setAttribute('aria-pressed','false');guide=false;lastCell=-1;$('guide').textContent='寻路'
  }
  mode=1;playing=true;unlockSound(true);dirty=true;prev=0;$('ending').hidden=true;$('cover').hidden=true;$('hud').style.display='block'
 }
-$('pause').onclick=stop;$('reset').onclick=()=>{if(cinema)return;release();stage(level)}
+$('pause').onclick=stop;$('reset').onclick=()=>{if(cinema||failedAt>=0)return;release();stage(level)}
 $('guide').onclick=()=>{if(cinema)return;guide=!guide;lastCell=-1;dirty=true;$('guide').setAttribute('aria-pressed',String(guide));$('guide').textContent=guide?'关闭寻路':'寻路'}
 onkeydown=e=>{
- if(!playing||cinema)return
+ if(!playing||cinema||failedAt>=0)return
 
- if(e.code==='KeyE'&&!e.repeat){touchWorld(innerWidth/2,innerHeight/2);return}
+ if(e.code==='Space'||e.code==='KeyQ'){e.preventDefault();if(!e.repeat)useSkill(e.code==='Space');return}
  keys[e.code]=true;if(e.code==='Escape')stop()
 }
 onkeyup=e=>delete keys[e.code]
 onblur=release
-let canvas=R.domElement,stepUntil=0
+let canvas=R.domElement
 const pad=$('pad'),stick=$('stick')
 function drive(u,v){
- const r=pad.offsetWidth*.36,k=Math.max(Math.hypot(u,v),r)
- dx=u/k;dy=-v/k
+ const r=pad.offsetWidth*.39,len=Math.hypot(u,v)
+ const gain=Math.pow(clamp01((len/r-.085)/.915),1.12)/Math.max(.001,len)
+ dx=u*gain;dy=-v*gain
  stick.style.transform='translate('+dx*80+'%,'+(-dy*80)+'%)'
 }
 function down(id,u,v,target,touch){
- if(!playing||cinema||target.closest('#tools,#ending,#cover'))return
- lastInput=performance.now()
+ if(!playing||cinema||failedAt>=0||target.closest('#tools,#ending,#cover,#skills'))return
+ 
  const p={id,x:u,y:v,x0:u,y0:v,start:performance.now(),drag:false,touch}
  if(pad.contains(target)||touch&&u<innerWidth*.43&&!left){
   if(left)return
-  left=p;stepUntil=0
+  left=p
   if(pad.contains(target)){
    p.pad=true
    const rect=pad.getBoundingClientRect()
    p.x=rect.left+rect.width/2;p.y=rect.top+rect.height/2
-   if(Math.hypot(u-p.x,v-p.y)>8){drive(u-p.x,v-p.y);p.drag=true;stepUntil=clock+.18;tapX=dx;tapY=dy}
+   if(Math.hypot(u-p.x,v-p.y)>8){drive(u-p.x,v-p.y);p.drag=true}
   }
  }else if(!right)right=p
 }
-let tapX=0,tapY=1,lastInput=-Infinity
+
 function drag(id,u,v){
  const p=left&&left.id===id?left:right&&right.id===id?right:null
  if(!p)return
- if(Math.hypot(u-p.x0,v-p.y0)>7)p.drag=true
- if(p===left){if(p.drag||p.pad){stepUntil=0;drive(u-p.x,v-p.y)}}
+ if(Math.hypot(u-p.x0,v-p.y0)>4)p.drag=true
+ if(p===left){if(p.drag||p.pad){drive(u-p.x,v-p.y)}}
  else if(p.drag){
- yaw+=(u-p.x)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(v-p.y)*.005));p.x=u;p.y=v
+ const sensitivity=p.touch?Math.min(.009,3.25/Math.min(innerHeight,innerWidth)):.0055
+ yaw+=(u-p.x)*sensitivity;pitch=Math.max(-1.05,Math.min(1.05,pitch-(v-p.y)*sensitivity*.72));p.x=u;p.y=v
  }
 }
 function end(id,cancel){
- lastInput=performance.now()
+ 
  const p=left&&left.id===id?left:right&&right.id===id?right:null
  if(!p)return
  if(p===left){left=null;drive(0,0)}else right=null
- if(!cancel&&!p.drag&&performance.now()-p.start<500){
- if(!p.pad&&touchWorld(p.x0,p.y0))return
- if(left)return
- tapX=0;tapY=1;stepUntil=clock+.35
- }
- if(cancel)stepUntil=0
 }
 function release(){
- keys={};left=right=null;dirty=true;stepUntil=0;dx=dy=vx=vy=0
+ keys={};left=right=null;dirty=true;dx=dy=vx=vy=0
  stick.style.transform=''
 }
 // Keep drag ownership when a mouse or pen leaves the canvas.
@@ -2017,7 +1952,7 @@ for(const name of ['touchstart','touchmove','touchend','touchcancel']){
  window.addEventListener(name,e=>{
  if(!playing)return
  for(let n=0;n<e.changedTouches.length;n++){const t=e.changedTouches[n];
- if(t.target.closest('#tools,#ending,#cover'))continue
+ if(t.target.closest('#tools,#ending,#cover,#skills'))continue
  if(e.cancelable)e.preventDefault()
  let id='t'+t.identifier
  if(name==='touchstart')down(id,t.clientX,t.clientY,t.target,true)
@@ -2033,12 +1968,6 @@ window.addEventListener('pointerdown',e=>{
 window.addEventListener('pointermove',e=>drag(e.pointerId,e.clientX,e.clientY))
 window.addEventListener('pointerup',e=>end(e.pointerId,false))
 window.addEventListener('pointercancel',e=>end(e.pointerId,true))
-for(const node of [canvas,pad]){
- node.onclick=e=>{
- if(!playing||cinema||e.detail&&performance.now()-lastInput<450)return
- tapX=0;tapY=1;stepUntil=clock+.32
- }
-}
 document.addEventListener('visibilitychange',release)
 window.addEventListener('orientationchange',release)
 canvas.oncontextmenu=e=>e.preventDefault()
@@ -2050,11 +1979,10 @@ function frame(ms){
  prev=t
  if(playing&&!document.hidden){
    clock+=dt
-   storyTimers()
-   if(!cinema&&level<3)worldTimers()
-   const active=dirty||left||right||needsStoryFrame()||clock<stepUntil||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown||
-    Math.abs(vx)+Math.abs(vy)>.001||Math.abs(yaw-eyeYaw)+Math.abs(pitch-eyePitch)>.00004||Math.abs(grid[ix(x,y)]/10-z)>.0001
+   if(failedAt>=0&&clock-failedAt>1.24)respawn()
+   const active=failedAt<0
    if(active){
+     storyTimers()
      dirty=false
      if(!cinema&&playing)update(dt,t)
      if(priorRender&&gap<.5){elapsed+=gap;samples++}
