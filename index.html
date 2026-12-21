@@ -221,9 +221,6 @@ svg{display:block;width:100%;overflow:visible}
 #skills button b{font-size:clamp(11px,2.6vh,15px);font-weight:600}
 #skills #lure{--tone:#92e9e6;width:clamp(53px,14.3vmin,88px)}
 #skills button.spent svg,#skills button.spent b{opacity:.49}
-#collect{position:absolute;left:var(--edge);width:var(--mapSide)}
-#collect{top:calc(var(--inset) + var(--mapSide) + 3px);display:flex;justify-content:space-evenly;padding:0 5px;color:#967699;text-shadow:1px 2px 1px #190d28;font-size:clamp(15px,3.5vmin,22px)}
-#collect canvas{width:24%;height:auto;filter:drop-shadow(0 1px 2px #130824)}
 #rage{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6%,env(safe-area-inset-bottom)) + 47px);width:min(28vw,clamp(130px,42vmin,230px));height:clamp(6px,1.8vmin,10px);background:#211636b8;border-radius:100px;overflow:hidden}
 #rageFill{display:block;height:100%;background:var(--heat);transform-origin:left}
 #hud #rage:not([hidden])~#cue{bottom:calc(max(6%,env(safe-area-inset-bottom)) + 64px)}
@@ -281,7 +278,6 @@ svg{display:block;width:100%;overflow:visible}
  <div id="pad"><div id="stick"></div></div>
  
  <div id="danger"></div><div id="goal"></div>
- <div id="collect"><canvas width="72" height="72" aria-label="信封"></canvas><canvas width="72" height="72" aria-label="照片"></canvas><canvas width="72" height="72" aria-label="票根"></canvas></div>
  <div id="rage" hidden role="meter" aria-label="影子易怒值" aria-valuemin="0" aria-valuemax="100"><i id="rageFill"></i></div>
  <div id="skills">
   <button id="lure" aria-label="放出分身诱敌，Q 键"><svg viewBox="0 0 48 36"><path opacity=".47" d="M7 32Q3 18 9 8Q17 -2 25 9L26 31 18 27 12 33Z"/><path d="M18 33L17 14Q18 1 30 2Q41 2 41 18L43 32 34 28 29 34 23 29Z"/><path fill="#28163c" d="M23 13l5 -1 -1 6 -3 -1ZM32 12l5 1 -2 5 -3 -1Z"/></svg><b>分身</b></button>
@@ -1088,8 +1084,8 @@ function storyUpdate(dt,i,walked,range,angle){
    stageEvent=1
    say('I could stay here, in the dark.','背对光门，静静站三秒。',3)
  }
- if(stageEvent===1&&shardMask===7&&clock-entered>6.5){
-   stageEvent=2;say('We could leave together.','三份记忆拼出一颗粉色星星。去找它。',3)
+ if(stageEvent===1&&clock-entered>6.5){
+   stageEvent=2;say('We could leave together.','走向粉色星星，我们就能一起离开。',3)
  }
  actor.material.uniforms.opacity.value=clamp01((range-1.42)/2.32)
  if(facingAway&&rest>.18&&clock-entered>2){
@@ -1249,7 +1245,7 @@ function halo(p,color){
  f.addColorStop(0,color);f.addColorStop(1,color.slice(0,7)+'00')
  p.fillStyle=f;p.fillRect(0,0,256,256)
 }
-// Shared cut-paper motifs for world markers, map, inventory and tutorial.
+// Shared cut-paper motifs for world markers, map and tutorial.
 function glyph(c,kind,l,x,y,size,color){
  c.save();c.translate(x,y);c.scale(size/100,size/100)
  c.lineJoin=c.lineCap='round';c.lineWidth=7;c.fillStyle=c.strokeStyle=color
@@ -1334,7 +1330,7 @@ function mark(l,u,v,kind,sign,tint){
    for(let j=0;j<8;j++){p.translate(128,128);p.rotate(Math.PI/4);p.translate(-128,-128);disc(p,128,37,6,'#ffefdc')}
  }),transparent:true,depthWrite:false}))
  floor.rotation.x=-Math.PI/2;floor.position.set(u,base+.032,-v)
- title.position.set(u,base+1.03,-v);title.scale.setScalar(kind==='shard'?.84:.88)
+ title.position.set(u,base+1.03,-v);title.scale.setScalar(.88)
  layouts[l].add(title,floor)
  return {u,v,texture,kind,sign,cell,base,title,floor,tint,l}
 }
@@ -1343,10 +1339,9 @@ const stations=[
  [mark(1,10.55,21.5,'source','A','#71fff2'),mark(1,14.45,17.15,'sink','B','#ffcf70')]
 ]
 const relays=[[11.2,20.5],[5.65,9],[20.5,7.7]].map(([u,v],k)=>mark(2,u,v,'switch',['Ⅰ','Ⅱ','Ⅲ'][k],'#ffcb63'))
-const shards=[[21.3,11.9],[7.95,15.9],[12.5,10.45]].map(([u,v],k)=>mark(k,u,v,'shard','✦','#ff73b6'))
 const secret=mark(3,12.55,19.1,'secret','✦','#ff80bf')
 const havens=[[0,21.55,14.25],[0,24.15,16.2],[0,23.9,19.35],[2,16,16.2],[2,5.4,17.2],[2,8.8,5.2],[2,21.4,12.45]].map(([l,u,v])=>mark(l,u,v,'shade','☾','#93baff'))
-const tokens=[...stations.flat(),...relays,...shards,secret,...havens]
+const tokens=[...stations.flat(),...relays,secret,...havens]
 const watchTexture=paper(p=>{
  halo(p,'#ff28538c')
  const lid=new Path2D('M8 130Q126 -14 248 126Q129 263 8 130Z')
@@ -1614,7 +1609,7 @@ function updateMeasures(dt){
 
 
 let waypoint,routeToMark,markName,notice='',noticeEnd=0,revision=0
-let solved=[false,false,false],shardMask=0,relayMask=0,relayCount=0,pair=0
+let solved=[false,false,false],relayMask=0,relayCount=0,pair=0
 let past=[],echo=null,windowStart=-1,windowEnd=0,armed=false
 let remaining=70,started=false,lastCheck=null,doorState=[]
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1)
@@ -1641,7 +1636,7 @@ function plan(){
  }
 }
 function restart(){
- solved.fill(false);shardMask=relayMask=relayCount=pair=rescue=0;lastCheck=null
+ solved.fill(false);relayMask=relayCount=pair=rescue=0;lastCheck=null
 }
 function checkpoint(u=x,v=y){
  lastCheck={l:level,u,v,yaw:eyeYaw,pitch:eyePitch}
@@ -1673,31 +1668,17 @@ function present(){
  const names=['躲避目光','四秒回声','失控','天井']
  const chapterCount=level===1?'  '+pair+'/2':level===2?'  '+relayCount+'/3':''
  $('zone').textContent='0'+(level+1)+'　/　'+names[level]+chapterCount
- for(let j=0;j<3;j++){
-   const icon=$('collect').children[j]
-   if(!icon.getContext)continue
-   const c=icon.getContext('2d');c.clearRect(0,0,72,72)
-   glyph(c,'shard',j,36,36,66,shardMask&(1<<j)?'#ff89b7':'#97819f')
- }
- $('collect').setAttribute('aria-label','已找到 '+count(shardMask)+' 张记忆')
  if(!level)mission('避开红光，沿楼梯前往光印')
  if(level===2)mission(solved[2]?'穿过金色光印逃出去':'点亮三盏灯，影怒变红时闪现')
- if(level===3)mission(shardMask===7?'记忆已集齐，粉色星星出现了':'走入光门，或背对它停留三秒')
+ if(level===3)mission('走入光门，或背对它停留三秒')
  mint.color.setHex(0xffda86)
-}
-function collect(){
- const shard=shards[level]
- if(shard&&!(shardMask&(1<<level))&&gapTo(shard)<.76&&clearPath(x,y,shard.u,shard.v)){
-   shardMask|=1<<level;ding(true);present()
-   cue('记忆  '+count(shardMask)+' / 3　'+['没有寄出的信','幕后的照片','无名的票根'][level],2.1)
- }
 }
 function stealth(dt){
  const watched=scan(dt)
  exposure=decoy||hidden?0:Math.max(0,exposure+(watched&&!blink?dt:-dt*1.7))
  if(exposure>.26&&!beast&&!decoy){summon();exposure=0}
  if(y>=9.35&&(!lastCheck||lastCheck.l!==0||lastCheck.v<9)){
-   checkpoint(23.98,9.35);cue('已存档　·　拾取粉色物件，找回记忆')
+   checkpoint(23.98,9.35);cue('已存档')
  }
  if(y>=16.35&&(!lastCheck||lastCheck.v<16))checkpoint(24.1,16.38)
  if(beast&&y>19.75)mission('在蓝色闭眼处停住，或留下分身')
@@ -1780,12 +1761,11 @@ function showTokens(){
        continue
      }
    }
-   const visible=t.kind==='shard'?!(shardMask&(1<<level)):t===secret?shardMask===7:
-     j>=0||t.kind==='shade'||stations[pair]?.includes(t)
+   const visible=t===secret||j>=0||t.kind==='shade'||stations[pair]?.includes(t)
    t.floor.visible=t.title.visible=!!visible
    if(!visible)continue
    const d=gapTo(t),focus=t.cell===waypoint
-   t.title.scale.setScalar(Math.min(t.kind==='shard'?.84:.88,d*.52))
+   t.title.scale.setScalar(Math.min(.88,d*.52))
    t.title.material.opacity=clamp01((d-.34)*2)*clamp01((17-d)*.35)
    t.title.position.y=t.base+(t.kind==='shade'?.65:1.08)+.073*Math.sin(clock*2.9+t.u)
    t.floor.material.opacity=focus?.91+.085*Math.sin(clock*6):.65
@@ -1797,7 +1777,6 @@ function stepWorld(dt,moved){
  if(decoy&&decoy.end<=clock)decoy=null
  lureShape.visible=false
  if(decoy)silhouette(lureShape,decoy.u,decoy.v,5,.7,2.06)
- collect()
  if(level===0){
    stealth(dt)
    if(!beast&&travel<.3&&clock-entered>2.8&&clock-entered<8){
@@ -1806,7 +1785,7 @@ function stepWorld(dt,moved){
  }
  if(level===1)replayStep()
  if(level===2)pursuit(dt,moved)
- if(level===3&&shardMask===7&&gapTo(secret)<.78){startEnding(true,true);return}
+ if(level===3&&gapTo(secret)<.78){startEnding(true,true);return}
  if(failedAt>=0)return
  hunt(dt)
  showTokens();updateMeasures(dt)
