@@ -221,7 +221,7 @@ svg{display:block;width:100%;overflow:visible}
 #skills button b{font-size:clamp(11px,2.6vh,15px);font-weight:600}
 #skills #lure{--tone:#92e9e6;width:clamp(53px,14.3vmin,88px)}
 #skills button.spent svg,#skills button.spent b{opacity:.49}
-#collect,#energy{position:absolute;left:var(--edge);width:var(--mapSide)}
+#collect{position:absolute;left:var(--edge);width:var(--mapSide)}
 #collect{top:calc(var(--inset) + var(--mapSide) + 3px);display:flex;justify-content:space-evenly;padding:0 5px;color:#967699;text-shadow:1px 2px 1px #190d28;font-size:clamp(15px,3.5vmin,22px)}
 #collect i{font-style:normal}
 #rage{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6%,env(safe-area-inset-bottom)) + 47px);width:min(28vw,clamp(130px,42vmin,230px));height:clamp(6px,1.8vmin,10px);background:#211636b8;border-radius:100px;overflow:hidden}
@@ -229,8 +229,6 @@ svg{display:block;width:100%;overflow:visible}
 #hud #rage:not([hidden])~#cue{bottom:calc(max(6%,env(safe-area-inset-bottom)) + 64px)}
 @media(orientation:portrait){#rage{bottom:calc(3% + 44px);width:38vw}#hud #rage:not([hidden])~#cue{bottom:24%}}
 #collect .found{color:#ff90b1;text-shadow:0 0 9px #ff6198}
-#energy{left:9%;bottom:8.6%;width:clamp(90px,25vmin,145px);height:4px;background:#26122aaf;border-radius:8px;overflow:hidden}
-#energy i{display:block;height:100%;transform-origin:left}
 #pad.running{border-color:#ffcd6a;box-shadow:0 0 18px #ffbe6752}
 #pad.running #stick{background:#ffdb85}
 #danger,#caught{position:absolute;inset:0;pointer-events:none}
@@ -267,7 +265,6 @@ svg{display:block;width:100%;overflow:visible}
  <div id="danger"></div><div id="goal"></div>
  <div id="collect"><i>✦</i><i>✦</i><i>✦</i></div>
  <div id="rage" hidden role="meter" aria-label="影子易怒值" aria-valuemin="0" aria-valuemax="100"><i id="rageFill"></i></div>
- <div id="energy"><i></i></div>
  <div id="skills">
   <button id="lure" aria-label="放出分身诱敌，Q 键"><svg viewBox="0 0 48 36"><path opacity=".47" d="M7 32Q3 18 9 8Q17 -2 25 9L26 31 18 27 12 33Z"/><path d="M18 33L17 14Q18 1 30 2Q41 2 41 18L43 32 34 28 29 34 23 29Z"/><path fill="#28163c" d="M23 13l5 -1 -1 6 -3 -1ZM32 12l5 1 -2 5 -3 -1Z"/></svg><b>分身</b></button>
   <button id="dash" aria-label="向移动方向闪现，空格键"><svg viewBox="0 0 48 36"><path d="M2 5L16 6 28 18 15 31 2 32 14 18Z" opacity=".54"/><path d="M19 3L32 4 47 18 31 34 18 33 32 18Z"/></svg><b>闪现</b></button>
@@ -1496,8 +1493,6 @@ function updateMeasures(dt){
  lure.classList.toggle('spent',clock<decoyReady)
  dash.style.setProperty('--charge',Math.round(360*clamp01(1-(blinkReady-clock)/2.3))+'deg')
  lure.style.setProperty('--charge',Math.round(360*clamp01(1-(decoyReady-clock)/7.2))+'deg')
- const bar=$('energy').firstElementChild
- bar.style.transform='scaleX('+stamina+')';bar.style.background=tired?'#ff617b':sprinting?'#ffcc6f':'#86edda'
  strobe=Math.max(0,strobe-dt)
  const d=beast?clamp01(1-gapTo(beast)/7):0
  const red=exposure>0||beast
@@ -1555,7 +1550,6 @@ function enterWorld(){
  notice='';noticeEnd=0;remaining=70+Math.min(rescue*5,15)
  layouts.forEach((g,l)=>g.visible=l===level)
  $('skills').hidden=level===3;$('lure').hidden=level===1
- $('energy').hidden=level===3
  $('cue').textContent='';$('danger').style.opacity=0
  $('hud').classList.remove('out')
  if(level===0){scan(0);steer(target,'平台')}
