@@ -1354,12 +1354,13 @@ function useSkill(dash){
 }
 $('dash').onclick=()=>useSkill(true)
 $('lure').onclick=()=>useSkill(false)
-const travelScale=.78,walkPace=2.4*travelScale,runPace=3.85*travelScale
+const mobileTravel=matchMedia('(pointer: coarse)').matches
+const travelScale=mobileTravel?.78:1,walkPace=2.4*travelScale,runPace=3.85*travelScale
 function walk(dt){
  const [a,b,r]=control()
  if(stamina>.28)tired=false
  sprinting=level!==3&&!blink&&!tired&&r>.74&&!!(keys.ShiftLeft||keys.ShiftRight||Math.hypot(dx,dy)>.94)
- const pace=sprinting?runPace:walkPace,accel=1-Math.exp(-(r?19:68)*dt)
+ const pace=sprinting?runPace:walkPace,accel=1-Math.exp(-(r?(mobileTravel?19:35):68)*dt)
  vx+=(a*pace-vx)*accel;vy+=(b*pace-vy)*accel
  const turn=1-Math.exp(-dt*58)
  eyeYaw+=(yaw-eyeYaw)*turn;eyePitch+=(pitch-eyePitch)*turn
