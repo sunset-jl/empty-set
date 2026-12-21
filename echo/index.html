@@ -224,6 +224,11 @@ svg{display:block;width:100%;overflow:visible}
 #collect,#energy{position:absolute;left:var(--edge);width:var(--mapSide)}
 #collect{top:calc(var(--inset) + var(--mapSide) + 3px);display:flex;justify-content:space-evenly;padding:0 5px;color:#967699;text-shadow:1px 2px 1px #190d28;font-size:clamp(15px,3.5vmin,22px)}
 #collect i{font-style:normal}
+#rage{position:absolute;left:var(--edge);top:calc(var(--inset) + var(--mapSide) + clamp(25px,5vmin,34px));width:var(--mapSide);padding:4px 6px 6px;background:#170a2bea;border:1px solid #e8bf9c70;border-radius:5px;color:#fff0d7;font:bold clamp(11px,3vmin,16px)/1.25 sans-serif;box-sizing:border-box}
+#rage b{float:right;color:var(--heat);font-variant-numeric:tabular-nums}
+#rage div{margin-top:4px;height:clamp(5px,1.45vmin,8px);background:#493553;border-radius:2px;overflow:hidden}
+#rageFill{display:block;height:100%;background:var(--heat);transform-origin:left}
+@media(orientation:portrait){#hud #tools{top:calc(var(--inset) + var(--mapSide) + 80px)}}
 #collect .found{color:#ff90b1;text-shadow:0 0 9px #ff6198}
 #energy{left:9%;bottom:8.6%;width:clamp(90px,25vmin,145px);height:4px;background:#26122aaf;border-radius:8px;overflow:hidden}
 #energy i{display:block;height:100%;transform-origin:left}
@@ -262,6 +267,7 @@ svg{display:block;width:100%;overflow:visible}
  
  <div id="danger"></div><div id="goal"></div>
  <div id="collect"><i>✦</i><i>✦</i><i>✦</i></div>
+ <div id="rage" hidden role="meter" aria-label="影子易怒值" aria-valuemin="0" aria-valuemax="100"><span>影怒</span><b id="rageValue"></b><div><i id="rageFill"></i></div></div>
  <div id="energy"><i></i></div>
  <div id="skills">
   <button id="lure" aria-label="放出分身诱敌，Q 键"><svg viewBox="0 0 48 36"><path opacity=".47" d="M7 32Q3 18 9 8Q17 -2 25 9L26 31 18 27 12 33Z"/><path d="M18 33L17 14Q18 1 30 2Q41 2 41 18L43 32 34 28 29 34 23 29Z"/><path fill="#28163c" d="M23 13l5 -1 -1 6 -3 -1ZM32 12l5 1 -2 5 -3 -1Z"/></svg><b>分身</b></button>
@@ -1455,7 +1461,7 @@ function hunt(dt){
  const gap=gapTo(e)
  danger.value.set(e.u,e.v,1)
  silhouette(actor,e.u,e.v,clock<e.rest||safe?6:1+Math.floor(e.steps*3)%4,1,2.24)
- if(!bait&&!safe&&clock>=e.rest&&gap<.63&&visible&&!blink){fail('影子追上了你');return}
+ if(!bait&&!safe&&clock>=e.rest&&gap<catchRadius&&visible&&!blink){fail('影子追上了你');return}
  if(clock>heartbeat){
    const intensity=clamp01(1-gap/11)
    heartbeat=clock+.93-intensity*.57
@@ -1464,13 +1470,29 @@ function hunt(dt){
    playClip('steps',.9,.4,.1+intensity*.32,.79,Math.sin(Math.atan2(e.u-x,e.v-y)-eyeYaw))
  }
 }
+const catchRadius=.63
+let ragePercent=-1,rageColor=''
+function updateRage(){
+ const meter=$('rage'),active=level===0||level===2
+ if(meter.hidden===active)meter.hidden=!active
+ const pct=active&&beast?Math.round(100*clamp01((11-gapTo(beast))/(11-catchRadius))):0
+ if(pct===ragePercent)return
+ ragePercent=pct
+ rageColor=pct>=80?'#ff5270':pct>=50?'#ff9a55':pct>=25?'#ffda79':'#91ede2'
+ meter.style.setProperty('--heat',rageColor)
+ meter.setAttribute('aria-valuenow',pct)
+ $('rageValue').textContent=pct+'%'
+ $('rageFill').style.transform='scaleX('+pct/100+')'
+}
 function resetMotion(){
  blink=null;decoy=null;stamina=1;tired=sprinting=false;blinkReady=decoyReady=0
  hidden=false;exposure=strobe=blurAmount=0;danger.value.z=0
  beast=null;lureShape.visible=actor.visible=false
+ updateRage()
  C.fov=68;C.updateProjectionMatrix()
 }
 function updateMeasures(dt){
+ updateRage()
  const dash=$('dash'),lure=$('lure')
  dash.classList.toggle('spent',clock<blinkReady)
  lure.classList.toggle('spent',clock<decoyReady)
