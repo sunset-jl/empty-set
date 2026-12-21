@@ -260,6 +260,9 @@ svg{display:block;width:100%;overflow:visible}
  #hud:not(.out) #caption{top:28%}
 }
 
+#eyeLoss{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hud.eyeLost>:not(#eyeLoss){display:none!important}
+
 </style><body>
 <div id="echoIntro" hidden role="dialog" aria-modal="true" aria-labelledby="echoTitle">
  <section>
@@ -272,6 +275,7 @@ svg{display:block;width:100%;overflow:visible}
  </section>
 </div>
 <div id="hud">
+ <canvas id="eyeLoss" hidden role="img" aria-label="被红光照到，返回存档点"></canvas>
  <canvas id="minimap" width="320" height="320" role="img" aria-label="本层地图，金色箭头表示你的位置和朝向"></canvas>
  <div id="top"><div id="zone"></div><div id="mission"></div></div>
  <div id="tools"><button id="sound" aria-label="关闭声音" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/><path class="mute" d="M16 9L22 15M16 15L22 9"/></svg></button><button id="guide" aria-pressed="false">寻路</button><button id="reset">归位</button><button id="pause" aria-label="暂停">Ⅱ</button></div>
@@ -1400,6 +1404,62 @@ function liteWorld(c,w,h){
  }
 }
 
+// A cut-paper eye split into irregular wedges around the pupil.
+const fractureRays=[-.22,.42,1.19,1.98,2.47,3.23,3.93,4.57,5.18,5.8].map((angle,i)=>{
+ const point=(r,turn)=>[r*Math.cos(angle+turn),r*Math.sin(angle+turn)]
+ const bend=i%2?.13:-.14
+ return [[0,0],point(23,bend),point(39,-bend*.48),point(52,bend),point(156,0)]
+})
+const eyePaper=document.createElement('canvas')
+eyePaper.width=480;eyePaper.height=320
+function inkEye(shrink){
+ const p=eyePaper.getContext('2d')
+ p.setTransform(2,0,0,2,240,160);p.clearRect(-120,-80,240,160)
+ p.lineJoin='round'
+ p.beginPath();p.moveTo(-107,0);p.bezierCurveTo(-43,-67,41,-65,107,-3)
+ p.bezierCurveTo(40,66,-36,69,-107,0);p.closePath()
+ p.fillStyle='#631331';p.fill();p.strokeStyle='#ff4560';p.lineWidth=7;p.stroke()
+ disc(p,0,0,44,'#fe294a')
+ disc(p,0,0,39,'#ff6c52',2)
+ p.strokeStyle='#ad163c';p.lineWidth=1.6
+ for(let i=0;i<39;i++){
+   const t=i*2.4,r=27+7*Math.sin(i*6.8)
+   p.beginPath();p.moveTo(37*Math.cos(t),37*Math.sin(t));p.lineTo(r*Math.cos(t),r*Math.sin(t));p.stroke()
+ }
+ disc(p,0,0,31-17*shrink,'#1a0929')
+ disc(p,-10,-11,5,'#ffe2ac')
+ p.fillStyle='#ff6766'
+ for(let i=-2;i<=2;i++){
+   const x=i*29,y=-51+i*i*3.6
+   p.beginPath();p.moveTo(x-3,y);p.lineTo(x+i*5,y-15-(i%2===0?6:0));p.lineTo(x+3,y);p.fill()
+ }
+}
+function drawEyeLoss(c,w,h){
+ const t=clock-failedAt,exit=clamp01((t-.79)/.43)
+ c.save()
+ c.fillStyle='rgba(16,5,29,'+(.48+.4*clamp01(t/.2))+')';c.fillRect(0,0,w,h)
+ c.translate(w/2,h/2)
+ const scale=Math.min(w/390,h/390,1.85)*(motionSafe?.82+.18*clamp01(t/.14):1)
+ c.scale(scale,scale)
+ inkEye(motionSafe?clamp01((t-.17)/.19):1)
+ if(t<.36&&motionSafe)c.drawImage(eyePaper,-120,-80,240,160)
+ else for(let i=0;i<fractureRays.length;i++){
+   const ray=fractureRays[i],next=fractureRays[(i+1)%fractureRays.length]
+   const f=motionSafe?clamp01((t-.52-i%3*.03)/.62):0
+   const angle=Math.atan2(ray[4][1]+next[4][1],ray[4][0]+next[4][0])
+   const dist=2.5+f*f*(65+18*(i%4))
+   c.save();c.globalAlpha=1-exit
+   c.translate(dist*Math.cos(angle),dist*Math.sin(angle)+48*f*f)
+   c.rotate(f*(i%2?.7:-.9))
+   c.beginPath();c.moveTo(0,0)
+   for(const [u,v] of ray)c.lineTo(u,v)
+   for(let j=next.length-1;j>=0;j--)c.lineTo(next[j][0],next[j][1])
+   c.closePath();c.clip()
+   c.drawImage(eyePaper,-120,-80,240,160);c.restore()
+ }
+ c.restore()
+}
+
 const motionSafe=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const ahead=[-1,1,-280,280], queueAI=new Int32Array(78400), aiDist=new Int32Array(78400)
 let stamina=1,tired=false,sprinting=false,blink=null,blinkReady=0,decoy=null,decoyReady=0,strobe=0,hidden=false
@@ -1644,14 +1704,19 @@ function checkpoint(u=x,v=y){
 }
 function fail(msg){
  if(failedAt>=0||cinema)return
- failedAt=clock;release();quiet();$('caught').textContent=msg+'　·　回到存档点';$('caught').hidden=false
+ failedAt=clock;release();quiet()
+ if(level===0){
+   $('hud').classList.add('eyeLost');$('eyeLoss').hidden=false
+   return
+ }
+ $('caught').textContent=msg+'　·　回到存档点';$('caught').hidden=false
 }
 function respawn(){
  if(level===2)rescue++
  stage(level);unlockSound();dirty=true
 }
 function enterWorld(){
- failedAt=-1;$('caught').hidden=true
+ failedAt=-1;$('caught').hidden=true;$('eyeLoss').hidden=true;$('hud').classList.remove('eyeLost')
  resetMotion();mixScene(.22)
  armed=started=false;echo=null;past=[];windowStart=-1;windowEnd=0
  notice='';noticeEnd=0;remaining=70+Math.min(rescue*5,15)
@@ -2125,6 +2190,13 @@ function frame(ms){
        samples=elapsed=0
      }
      if(playing)R.render(S,C)
+   }
+   if(failedAt>=0&&level===0){
+     const el=$('eyeLoss'),ratio=Math.min(1.5,devicePixelRatio||1,Math.sqrt(1200000/(innerWidth*innerHeight)))
+     const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
+     if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+     const ctx=el.getContext('2d')
+     ctx.clearRect(0,0,w,h);drawEyeLoss(ctx,w,h)
    }
    priorRender=!!active
  }else priorRender=false
