@@ -1355,7 +1355,7 @@ function useSkill(dash){
 $('dash').onclick=()=>useSkill(true)
 $('lure').onclick=()=>useSkill(false)
 const mobileTravel=matchMedia('(pointer: coarse)').matches
-const travelScale=mobileTravel?.78:1,walkPace=2.4*travelScale,runPace=3.85*travelScale
+const travelScale=mobileTravel ? .70 : 1,walkPace=2.4*travelScale,runPace=3.85*travelScale
 function walk(dt){
  const [a,b,r]=control()
  if(stamina>.28)tired=false
