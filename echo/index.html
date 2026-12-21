@@ -229,6 +229,17 @@ svg{display:block;width:100%;overflow:visible}
 #hud #rage:not([hidden])~#cue{bottom:calc(max(6%,env(safe-area-inset-bottom)) + 64px)}
 @media(orientation:portrait){#rage{bottom:calc(3% + 44px);width:38vw}#hud #rage:not([hidden])~#cue{bottom:24%}}
 #collect .found{color:#ff90b1;text-shadow:0 0 9px #ff6198}
+#echoIntro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#110720ab;text-align:center;color:#fff2d9;font-size:clamp(12px,min(3.6vh,3.3vw),18px)}
+#echoIntro section{box-sizing:border-box;width:min(94vw,31em);max-height:96vh;overflow:auto;padding:1.35em .6em 1.5em;background:radial-gradient(ellipse at 50% 0,#462051,#1c0c32 80%);border:1px solid #ffd28b99;border-radius:12px;box-shadow:0 7px 0 #12082380}
+#echoIntro small{color:#ffcf79;font-weight:bold;letter-spacing:.19em}
+#echoIntro h2{font-size:1.8em;letter-spacing:.14em;margin:.24em 0}
+#echoIntro p{margin:.4em 0;line-height:1.65}
+.echoRoute{display:flex;align-items:center;justify-content:center;gap:1em;margin:.8em auto;color:#ffce72}
+.echoRoute b{font:bold 1.65em/1.75 Georgia,serif;border:2px solid;border-radius:50%;width:1.75em;background:#19092d}
+.echoRoute b:first-child{color:#83fff2}
+.echoRoute span{font-size:.82em}
+#beginEcho{margin-top:.65em;padding:.7em 2em;background:#ffce72;color:#1a0b30;font-weight:bold;box-shadow:2px 4px #bd3869;transform:rotate(-1deg)}
+@media(max-height:345px){#echoIntro section{padding-block:.65em 1em}.echoRoute{margin:.35em auto}}
 #pad.running{border-color:#ffcd6a;box-shadow:0 0 18px #ffbe6752}
 #pad.running #stick{background:#ffdb85}
 #danger,#caught{position:absolute;inset:0;pointer-events:none}
@@ -256,6 +267,16 @@ svg{display:block;width:100%;overflow:visible}
 }
 
 </style><body>
+<div id="echoIntro" hidden role="dialog" aria-modal="true" aria-labelledby="echoTitle">
+ <section>
+  <small>✦　02　/　ECHO　✦</small>
+  <h2 id="echoTitle">四秒回声</h2>
+  <p>影子会晚四秒，重走你的路线。</p>
+  <div class="echoRoute"><b>A</b><span>●　●　●　→</span><b>B</b></div>
+  <p>先在蓝色 A 上停一秒，再走到金色 B 上等。<br>当影子踩住 A，你踩住 B，闸门就会打开。</p>
+  <button id="beginEcho">开始解谜　→</button>
+ </section>
+</div>
 <div id="hud">
  <canvas id="minimap" width="320" height="320" role="img" aria-label="本层地图，金色箭头表示你的位置和朝向"></canvas>
  <div id="top"><div id="zone"></div><div id="mission"></div></div>
@@ -1591,9 +1612,9 @@ function stealth(dt){
  solved[0]=!beast&&y>18.9
 }
 function pickPair(){
- if(pair>=2){solved[1]=true;mission('闸门已开，穿过光印');steer(target,'光印');return}
+ mission('')
+ if(pair>=2){solved[1]=true;steer(target,'光印');return}
  steer(stations[pair][0].cell,'踏上 A')
- mission(pair?'绕过隔墙，让回声站在 A 上':'先踩蓝色 A，影子会晚四秒跟来')
 }
 function replayStep(){
  // Record time rather than frames, including time spent looking at the plates.
@@ -1612,7 +1633,7 @@ function replayStep(){
  if(onA){
    if(!armed){
      armed=true;windowStart=clock+4;audioNote(330,620,.28,.095)
-     steer(B.cell,'踩住 B');mission('你站在 B，等四秒前的自己踩住 A')
+     steer(B.cell,'踩住 B')
    }
    windowEnd=clock+4.03
  }
@@ -1729,6 +1750,16 @@ function nextChapter(){
  veil.style.transition='none';veil.style.opacity='.94'
  requestAnimationFrame(()=>requestAnimationFrame(()=>{veil.style.transition='opacity .48s';veil.style.opacity=0}))
  lastCheck=null;release();stage(level+1)
+ if(level===1){
+   playing=false;mode=3;dirty=true
+   $('hud').style.display='none';$('echoIntro').hidden=false
+   $('beginEcho').focus?.({preventScroll:true})
+ }
+}
+$('beginEcho').onclick=()=>{
+ if(mode!==3)return
+ release();$('echoIntro').hidden=true;$('hud').style.display='block'
+ mode=1;playing=true;prev=0;dirty=true;unlockSound(true)
 }
 
 
