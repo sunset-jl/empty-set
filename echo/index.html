@@ -1354,11 +1354,12 @@ function useSkill(dash){
 }
 $('dash').onclick=()=>useSkill(true)
 $('lure').onclick=()=>useSkill(false)
+const travelScale=.78,walkPace=2.4*travelScale,runPace=3.85*travelScale
 function walk(dt){
  const [a,b,r]=control()
  if(stamina>.28)tired=false
  sprinting=level!==3&&!blink&&!tired&&r>.74&&!!(keys.ShiftLeft||keys.ShiftRight||Math.hypot(dx,dy)>.94)
- const pace=sprinting?3.85:2.4,accel=1-Math.exp(-(r?35:68)*dt)
+ const pace=sprinting?runPace:walkPace,accel=1-Math.exp(-(r?19:68)*dt)
  vx+=(a*pace-vx)*accel;vy+=(b*pace-vy)*accel
  const turn=1-Math.exp(-dt*58)
  eyeYaw+=(yaw-eyeYaw)*turn;eyePitch+=(pitch-eyePitch)*turn
@@ -1444,7 +1445,7 @@ function hunt(dt){
    u=X(cell);v=Y(cell)
  }else e.routeAt=0
  const d=Math.hypot(u-e.u,v-e.v)
- const speed=level===2?Math.max(1.98,2.28+relayCount*.15-Math.min(.39,rescue*.13)):2.32
+ const speed=travelScale*(level===2?Math.max(1.98,2.28+relayCount*.15-Math.min(.39,rescue*.13)):2.32)
  if(!safe&&clock>=e.rest&&d>.01&&range>.18){
    const step=Math.min(1,speed*dt/d)
    e.u+=(u-e.u)*step;e.v+=(v-e.v)*step;e.steps+=step*d
