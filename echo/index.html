@@ -223,23 +223,20 @@ svg{display:block;width:100%;overflow:visible}
 #skills button.spent svg,#skills button.spent b{opacity:.49}
 #collect{position:absolute;left:var(--edge);width:var(--mapSide)}
 #collect{top:calc(var(--inset) + var(--mapSide) + 3px);display:flex;justify-content:space-evenly;padding:0 5px;color:#967699;text-shadow:1px 2px 1px #190d28;font-size:clamp(15px,3.5vmin,22px)}
-#collect i{font-style:normal}
+#collect canvas{width:24%;height:auto;filter:drop-shadow(0 1px 2px #130824)}
 #rage{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6%,env(safe-area-inset-bottom)) + 47px);width:min(28vw,clamp(130px,42vmin,230px));height:clamp(6px,1.8vmin,10px);background:#211636b8;border-radius:100px;overflow:hidden}
 #rageFill{display:block;height:100%;background:var(--heat);transform-origin:left}
 #hud #rage:not([hidden])~#cue{bottom:calc(max(6%,env(safe-area-inset-bottom)) + 64px)}
 @media(orientation:portrait){#rage{bottom:calc(3% + 44px);width:38vw}#hud #rage:not([hidden])~#cue{bottom:24%}}
-#collect .found{color:#ff90b1;text-shadow:0 0 9px #ff6198}
 #echoIntro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#110720ab;text-align:center;color:#fff2d9;font-size:clamp(12px,min(3.6vh,3.3vw),18px)}
 #echoIntro section{box-sizing:border-box;width:min(94vw,31em);max-height:96vh;overflow:auto;padding:1.35em .6em 1.5em;background:radial-gradient(ellipse at 50% 0,#462051,#1c0c32 80%);border:1px solid #ffd28b99;border-radius:12px;box-shadow:0 7px 0 #12082380}
 #echoIntro small{color:#ffcf79;font-weight:bold;letter-spacing:.19em}
 #echoIntro h2{font-size:1.8em;letter-spacing:.14em;margin:.24em 0}
 #echoIntro p{margin:.4em 0;line-height:1.65}
-.echoRoute{display:flex;align-items:center;justify-content:center;gap:1em;margin:.8em auto;color:#ffce72}
-.echoRoute b{font:bold 1.65em/1.75 Georgia,serif;border:2px solid;border-radius:50%;width:1.75em;background:#19092d}
-.echoRoute b:first-child{color:#83fff2}
-.echoRoute span{font-size:.82em}
+#lesson{display:block;width:min(20em,90%);height:auto;margin:auto}
+#pad:after{content:"";position:absolute;inset:-3px;border-radius:inherit;background:conic-gradient(var(--tone,#ffcb69) var(--arc,0deg),transparent 0);mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px));-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px));pointer-events:none}
 #beginEcho{margin-top:.65em;padding:.7em 2em;background:#ffce72;color:#1a0b30;font-weight:bold;box-shadow:2px 4px #bd3869;transform:rotate(-1deg)}
-@media(max-height:345px){#echoIntro section{padding-block:.65em 1em}.echoRoute{margin:.35em auto}}
+@media(max-height:345px){#echoIntro section{padding-block:.65em 1em}#lesson{width:16em}}
 #pad.running{border-color:#ffcd6a;box-shadow:0 0 18px #ffbe6752}
 #pad.running #stick{background:#ffdb85}
 #danger,#caught{position:absolute;inset:0;pointer-events:none}
@@ -272,8 +269,8 @@ svg{display:block;width:100%;overflow:visible}
   <small>✦　02　/　ECHO　✦</small>
   <h2 id="echoTitle">四秒回声</h2>
   <p>影子会晚四秒，重走你的路线。</p>
-  <div class="echoRoute"><b>A</b><span>●　●　●　→</span><b>B</b></div>
-  <p>先在蓝色 A 上停一秒，再走到金色 B 上等。<br>当影子踩住 A，你踩住 B，闸门就会打开。</p>
+  <canvas id="lesson" width="600" height="136" aria-label="蓝色空心脚印由回声踩住，金色实心脚印由你踩住"></canvas>
+  <p>先踩蓝色空心脚印，停一秒。<br>再走到金色实心脚印上，等回声踩住蓝色。</p>
   <button id="beginEcho">开始解谜　→</button>
  </section>
 </div>
@@ -284,7 +281,7 @@ svg{display:block;width:100%;overflow:visible}
  <div id="pad"><div id="stick"></div></div>
  
  <div id="danger"></div><div id="goal"></div>
- <div id="collect"><i>✦</i><i>✦</i><i>✦</i></div>
+ <div id="collect"><canvas width="72" height="72" aria-label="信封"></canvas><canvas width="72" height="72" aria-label="照片"></canvas><canvas width="72" height="72" aria-label="票根"></canvas></div>
  <div id="rage" hidden role="meter" aria-label="影子易怒值" aria-valuemin="0" aria-valuemax="100"><i id="rageFill"></i></div>
  <div id="skills">
   <button id="lure" aria-label="放出分身诱敌，Q 键"><svg viewBox="0 0 48 36"><path opacity=".47" d="M7 32Q3 18 9 8Q17 -2 25 9L26 31 18 27 12 33Z"/><path d="M18 33L17 14Q18 1 30 2Q41 2 41 18L43 32 34 28 29 34 23 29Z"/><path fill="#28163c" d="M23 13l5 -1 -1 6 -3 -1ZM32 12l5 1 -2 5 -3 -1Z"/></svg><b>分身</b></button>
@@ -753,7 +750,7 @@ const chapters=[
  ['I learned to move between their glances.','趁他们移开目光，跑。'],
  ['Four seconds behind me.','四秒之后，它会走我走过的路。'],
  ['It stopped following my footsteps.','它不再跟着我走了。它在追我。'],
- ['It wants my place.','它想取代我。']
+ ['Do I step into the light, or turn away?','走进光里，还是转身留下？']
 ]
 function atThreshold(){
  actor.position.copy(portal.position)
@@ -1084,10 +1081,19 @@ function storyUpdate(dt,i,walked,range,angle){
  if(level!==3)return
  atThreshold();actor.visible=true;actor.rotation.y=0
  actor.scale.setScalar(Math.max(1.75,Math.min(3.35,range*.63)))
- actor.material.uniforms.pose.value=6
+ const facingAway=Math.abs(angle)>2.35
+ if(motionSafe)actor.position.x+=.24*Math.sin((clock-entered)*1.35)
+ actor.material.uniforms.pose.value=motionSafe&&range<5?1+Math.floor(clock*3)%4:6
+ if(!stageEvent&&clock-entered>3){
+   stageEvent=1
+   say('I could stay here, in the dark.','背对光门，静静站三秒。',3)
+ }
+ if(stageEvent===1&&shardMask===7&&clock-entered>6.5){
+   stageEvent=2;say('We could leave together.','三份记忆拼出一颗粉色星星。去找它。',3)
+ }
  actor.material.uniforms.opacity.value=clamp01((range-1.42)/2.32)
- if(Math.abs(angle)>2.35&&rest>.18&&clock-entered>2){
-   hiddenTime+=dt;hint('留在黑暗里　'+Math.max(1,Math.ceil(3-hiddenTime))+' 秒')
+ if(facingAway&&rest>.18&&clock-entered>2){
+   hiddenTime+=dt
    if(hiddenTime>=3)startEnding(true)
  }else{hiddenTime=0;hint('')}
 }
@@ -1243,31 +1249,94 @@ function halo(p,color){
  f.addColorStop(0,color);f.addColorStop(1,color.slice(0,7)+'00')
  p.fillStyle=f;p.fillRect(0,0,256,256)
 }
+// Shared cut-paper motifs for world markers, map, inventory and tutorial.
+function glyph(c,kind,l,x,y,size,color){
+ c.save();c.translate(x,y);c.scale(size/100,size/100)
+ c.lineJoin=c.lineCap='round';c.lineWidth=7;c.fillStyle=c.strokeStyle=color
+ const dark='#210e36'
+ function line(...p){
+   c.beginPath();c.moveTo(p[0],p[1])
+   for(let j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1])
+   c.stroke()
+ }
+ if(kind==='source'||kind==='sink'){
+   for(const i of [-1,1]){
+     c.save();c.translate(i*19,i*12);c.rotate(.19*i)
+     c.beginPath();c.moveTo(-11,9);c.bezierCurveTo(-10,-3,-23,-29,-3,-33)
+     c.bezierCurveTo(17,-36,19,-13,10,9);c.closePath()
+     if(kind==='source'){c.lineWidth=5;c.stroke()}else c.fill()
+     disc(c,0,23,10,color);c.restore()
+   }
+ }else if(kind==='shade'){
+   c.lineWidth=9;c.beginPath();c.moveTo(-44,-14);c.quadraticCurveTo(0,30,44,-14);c.stroke()
+   for(let i=-1;i<=1;i++)line(i*29,10-10*Math.abs(i),i*38,26-9*Math.abs(i))
+ }else if(kind==='switch'){
+   disc(c,0,-6,25,color);c.fillRect(-14,9,28,21);line(-10,41,10,41)
+   for(let i=-2;i<=2;i++){c.save();c.translate(0,-6);c.rotate(i*.85);line(0,-37,0,-44);c.restore()}
+ }else if(kind==='shard'){
+   c.rotate(-.12)
+   if(l===0){c.fillRect(-44,-30,88,60);c.strokeStyle=dark;line(-44,-28,0,5,44,-28)}
+   if(l===1){
+     c.fillRect(-37,-42,74,84);c.fillStyle=dark;c.fillRect(-29,-34,58,54)
+     disc(c,13,-21,7,color);c.fillStyle=color;c.beginPath();c.moveTo(-29,15);c.lineTo(-9,-12);c.lineTo(9,7);c.lineTo(17,-3);c.lineTo(29,15);c.fill()
+   }
+   if(l===2){
+     c.rotate(-.24);c.fillRect(-46,-27,92,54)
+     for(const i of [-1,1])disc(c,i*46,0,9,dark)
+     c.strokeStyle=dark;for(let i=-1;i<=1;i++)line(17,i*17-3,17,i*17+3)
+     line(-28,-7,3,-7);line(-28,7,-9,7)
+   }
+ }else{
+   c.beginPath()
+   for(let i=0;i<8;i++){const r=i%2?14:50;c.lineTo(Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r)}
+   c.fill()
+ }
+ c.restore()
+}
+let demoStart=0
+function drawLesson(c,x,y,s){
+ const t=motionSafe?((Date.now()-demoStart)/1000)%6.2:4.5
+ c.save();c.translate(x,y);c.scale(s,s)
+ const blue='#74fff2',gold='#ffd276'
+ for(let i=-4;i<=4;i++)disc(c,i*14,5,1.6,'#ab839c')
+ for(const i of [-1,1]){
+   const color=i<0?blue:gold
+   disc(c,90*i,5,18,'#170826');disc(c,90*i,5,18,color,2)
+   glyph(c,i<0?'source':'sink',1,90*i,5,26,color)
+ }
+ function figure(u,color){
+   disc(c,u,-25,5.5,color)
+   c.fillStyle=color;c.beginPath();c.moveTo(u-4,-19);c.lineTo(u+4,-19);c.lineTo(u+8,-7);c.lineTo(u-8,-7);c.fill()
+ }
+ figure(-90+180*clamp01((t-1)/2),'#fff4de')
+ if(t>=3)figure(-90-48*clamp01(4-t),blue)
+ c.font='bold 12px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=t>=4?blue:gold
+ c.fillText(t<1?'停一秒':t<3?'走向金色脚印':t<4?'等回声':'同时踩住 · 开门',0,19)
+ c.restore()
+}
+const litLamp=paper(c=>{
+ halo(c,'#ffbb41ee')
+ disc(c,128,128,67,'#ffcf62')
+ glyph(c,'switch',2,128,128,110,'#341337')
+})
 function mark(l,u,v,kind,sign,tint){
  const cell=ix(u,v),base=nightMaps[l][cell]/10
  const texture=paper(p=>{
    halo(p,tint+'99')
-   if(kind==='shard'){
-     p.fillStyle='#ba3f71';p.fill(new Path2D('M64 60L204 37 180 214 52 222Z'))
-     p.fillStyle='#fff4cd';p.fill(new Path2D('M58 43L196 28 173 201 43 207Z'))
-     p.fillStyle='#35193c';p.fill(new Path2D('M72 60L177 51 162 163 62 174Z'))
-     p.fillStyle=tint;p.fill(new Path2D('M124 61L134 102 169 110 132 122 118 162 111 125 74 115 111 104Z'))
-   }else{
-     disc(p,128,128,76,'#200e35');disc(p,128,128,77,tint,8)
-     p.fillStyle=tint;p.textAlign='center';p.textBaseline='middle';p.font='bold 103px Georgia'
-     p.fillText(sign,128,134)
-   }
+   disc(p,128,128,79,'#200e35');disc(p,128,128,77,tint,7)
+   glyph(p,kind,l,128,128,114,tint)
  })
  const title=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}))
  const floor=new T.Mesh(new T.PlaneGeometry(2.16,2.16),new T.MeshBasicMaterial({map:paper(p=>{
    halo(p,tint+'bc')
+   glyph(p,kind,l,128,128,112,'#fff5d8')
    disc(p,128,128,91,tint,6);disc(p,128,128,101,tint+'99',2)
    for(let j=0;j<8;j++){p.translate(128,128);p.rotate(Math.PI/4);p.translate(-128,-128);disc(p,128,37,6,'#ffefdc')}
  }),transparent:true,depthWrite:false}))
  floor.rotation.x=-Math.PI/2;floor.position.set(u,base+.032,-v)
- title.position.set(u,base+1.03,-v);title.scale.setScalar(kind==='shard'?.9:1.04)
+ title.position.set(u,base+1.03,-v);title.scale.setScalar(kind==='shard'?.84:.88)
  layouts[l].add(title,floor)
- return {u,v,kind,sign,cell,base,title,floor,tint,l}
+ return {u,v,texture,kind,sign,cell,base,title,floor,tint,l}
 }
 const stations=[
  [mark(1,20.4,23.7,'source','A','#71fff2'),mark(1,15.1,23.7,'sink','B','#ffcf70')],
@@ -1323,7 +1392,7 @@ function liteWorld(c,w,h){
    const n=h0*f/d
    c.drawImage(p,w/2+(a*co-b*s)*f/d-n/2,horizon-(z-C.position.y)*f/d-n/2,n,n)
  }
- for(const t of tokens)if(t.l===level&&t.title.visible)stamp(t.u,t.v,t.title.position.y,1,t.title.material.map.image)
+ for(const t of tokens)if(t.l===level&&t.title.visible)stamp(t.u,t.v,t.title.position.y,t.title.scale.x,t.title.material.map.image)
  if(level===0)for(const a of sentries){
    stamp(a.u,a.v,a.h+2.15,1.5,watchTexture.image)
    const u=Math.max(a.u-.69,Math.min(a.u+.69,a.p.x))
@@ -1435,12 +1504,30 @@ function summon(){
  }
  beast={u:X(start),v:Y(start),routeAt:0,rest:0,lost:0,seen:clock,steps:0}
  audioNote(148,39,.82,.19)
- cue(level===2?'它醒了，快去踩金色开关':'被发现了！用分身引开它',1.45)
+ cue(level===2?'它醒了，快去点亮三盏灯':'被发现了！用分身引开它',1.45)
  mixScene(.24)
 }
 function endHunt(){
  beast=null;danger.value.z=0;actor.visible=false
  mixScene(.35)
+}
+function angerAt(distance){return Math.round(100*clamp01((11-distance)/(11-catchRadius)))}
+function rageBoost(e,canRush){
+ if(!canRush){e.windup=0;e.burst=0;return 1}
+ if(clock<e.burst)return angerAt(gapTo(e))>=80?1.18:1
+ if(clock<e.cooldown||angerAt(gapTo(e))<80){e.windup=0;return 1}
+ if(!e.windup){
+   e.windup=clock+.55;heartbeat=0
+   cue('影子要冲过来了，快闪现！',.95)
+   if(motionSafe&&soundOn&&clock>=(e.buzzAt||0)){
+     e.buzzAt=clock+6
+     try{if(typeof wx!=='undefined')wx.vibrateShort?.({type:'light',fail:()=>{}})
+     else if(typeof navigator!=='undefined')navigator.vibrate?.(24)}catch{}
+   }
+ }
+ if(clock<e.windup)return 1
+ e.windup=0;e.burst=clock+1.1;e.cooldown=clock+6
+ return 1.18
 }
 function hunt(dt){
  const e=beast
@@ -1469,7 +1556,8 @@ function hunt(dt){
    u=X(cell);v=Y(cell)
  }else e.routeAt=0
  const d=Math.hypot(u-e.u,v-e.v)
- const speed=travelScale*(level===2?Math.max(1.98,2.28+relayCount*.15-Math.min(.39,rescue*.13)):2.32)
+ const boost=rageBoost(e,!safe&&!bait&&visible&&!blink&&clock>=e.rest)
+ const speed=boost*travelScale*(level===2?Math.max(1.98,2.28+relayCount*.15-Math.min(.39,rescue*.13)):2.32)
  if(!safe&&clock>=e.rest&&d>.01&&range>.18){
    const step=Math.min(1,speed*dt/d)
    e.u+=(u-e.u)*step;e.v+=(v-e.v)*step;e.steps+=step*d
@@ -1481,7 +1569,7 @@ function hunt(dt){
  if(!bait&&!safe&&clock>=e.rest&&gap<catchRadius&&visible&&!blink){fail('影子追上了你');return}
  if(clock>heartbeat){
    const intensity=clamp01(1-gap/11)
-   heartbeat=clock+.93-intensity*.57
+   heartbeat=clock+((e.windup||boost>1) ? .30 : .93-intensity*.57)
    audioNote(122,48,.17,.04+.16*intensity)
    audioNote(92,46,.16,.03+.1*intensity,.14)
    playClip('steps',.9,.4,.1+intensity*.32,.79,Math.sin(Math.atan2(e.u-x,e.v-y)-eyeYaw))
@@ -1492,7 +1580,7 @@ let ragePercent=-1,rageColor=''
 function updateRage(){
  const meter=$('rage'),active=!!beast&&(level===0||level===2)
  if(meter.hidden===active)meter.hidden=!active
- const pct=active&&beast?Math.round(100*clamp01((11-gapTo(beast))/(11-catchRadius))):0
+ const pct=active&&beast?angerAt(gapTo(beast)):0
  if(pct===ragePercent)return
  ragePercent=pct
  rageColor=pct>=80?'#ff5270':pct>=50?'#ff9a55':pct>=25?'#ffda79':'#91ede2'
@@ -1520,6 +1608,8 @@ function updateMeasures(dt){
  $('danger').style.opacity=red?Math.min(1,.17+d*.6+exposure*1.2):blink?.52:strobe
  $('danger').classList.toggle('alarm',!!red)
  $('pad').classList.toggle('running',sprinting)
+ $('pad').style.setProperty('--arc',(stamina<1&&level!==3?Math.round(stamina*360):0)+'deg')
+ $('pad').style.setProperty('--tone',tired?'#ff647b':'#ffcb69')
 }
 
 
@@ -1583,11 +1673,16 @@ function present(){
  const names=['躲避目光','四秒回声','失控','天井']
  const chapterCount=level===1?'  '+pair+'/2':level===2?'  '+relayCount+'/3':''
  $('zone').textContent='0'+(level+1)+'　/　'+names[level]+chapterCount
- for(let j=0;j<3;j++)$('collect').children[j].classList.toggle('found',!!(shardMask&(1<<j)))
+ for(let j=0;j<3;j++){
+   const icon=$('collect').children[j]
+   if(!icon.getContext)continue
+   const c=icon.getContext('2d');c.clearRect(0,0,72,72)
+   glyph(c,'shard',j,36,36,66,shardMask&(1<<j)?'#ff89b7':'#97819f')
+ }
  $('collect').setAttribute('aria-label','已找到 '+count(shardMask)+' 张记忆')
- if(!level)mission('避开红光，穿过楼梯与长廊')
- if(level===2)mission(solved[2]?'穿过金色光印逃出去':'踩亮三座金色开关，躲开影子')
- if(level===3)mission(shardMask===7?'三张记忆齐了，寻找粉色星星':'走入光门，或背对它停留')
+ if(!level)mission('避开红光，沿楼梯前往光印')
+ if(level===2)mission(solved[2]?'穿过金色光印逃出去':'点亮三盏灯，影怒变红时闪现')
+ if(level===3)mission(shardMask===7?'记忆已集齐，粉色星星出现了':'走入光门，或背对它停留三秒')
  mint.color.setHex(0xffda86)
 }
 function collect(){
@@ -1602,19 +1697,19 @@ function stealth(dt){
  exposure=decoy||hidden?0:Math.max(0,exposure+(watched&&!blink?dt:-dt*1.7))
  if(exposure>.26&&!beast&&!decoy){summon();exposure=0}
  if(y>=9.35&&(!lastCheck||lastCheck.l!==0||lastCheck.v<9)){
-   checkpoint(23.98,9.35);cue('已存档　·　粉色星星是记忆')
+   checkpoint(23.98,9.35);cue('已存档　·　拾取粉色物件，找回记忆')
  }
  if(y>=16.35&&(!lastCheck||lastCheck.v<16))checkpoint(24.1,16.38)
- if(beast&&y>19.75)mission('躲进蓝色月影停住，或留下分身')
- else if(beast)mission('用分身引开它，或躲进蓝色月影')
- else if(y>9.35)mission('蓝色月影能藏身，沿楼梯去光印')
- else mission('避开红光，穿过楼梯与长廊')
+ if(beast&&y>19.75)mission('在蓝色闭眼处停住，或留下分身')
+ else if(beast)mission('点分身引开它，或在闭眼处停住')
+ else if(y>9.35)mission('在蓝色闭眼处停住就能藏身')
+ else mission('避开红光，沿楼梯前往光印')
  solved[0]=!beast&&y>18.9
 }
 function pickPair(){
  mission('')
  if(pair>=2){solved[1]=true;steer(target,'光印');return}
- steer(stations[pair][0].cell,'踏上 A')
+ steer(stations[pair][0].cell,'踩蓝色脚印')
 }
 function replayStep(){
  // Record time rather than frames, including time spent looking at the plates.
@@ -1633,7 +1728,7 @@ function replayStep(){
  if(onA){
    if(!armed){
      armed=true;windowStart=clock+4;audioNote(330,620,.28,.095)
-     steer(B.cell,'踩住 B')
+     steer(B.cell,'踩金色脚印')
    }
    windowEnd=clock+4.03
  }
@@ -1643,7 +1738,7 @@ function replayStep(){
    return
  }
  if(armed&&!together&&clock>windowEnd+.1&&!onA){
-   armed=false;pickPair();cue('回声错过了，站在 A 久一点再出发',2.1)
+   armed=false;pickPair();cue('回声错过了，在蓝脚印上多停一秒',2.1)
  }
 }
 function chooseRelay(){
@@ -1655,7 +1750,7 @@ function chooseRelay(){
  let best=Infinity
  relays.forEach((p,j)=>{
    if(relayMask&(1<<j)||field[p.cell]<0||field[p.cell]>=best)return
-   best=field[p.cell];steer(p.cell,'开关 '+p.sign)
+   best=field[p.cell];steer(p.cell,'点灯')
  })
 }
 function pursuit(dt,moved){
@@ -1668,7 +1763,7 @@ function pursuit(dt,moved){
    relayMask|=1<<j;relayCount=count(relayMask);ding(true)
    stamina=1;blinkReady=clock;remaining+=4
    plan();checkpoint();chooseRelay();present()
-   cue((relayCount===3?'出口已开':'闸门落下，路线改变')+'　+4 秒',1.5)
+   cue((relayCount===3?'三盏灯已亮，出口开启':'已点灯，路线改变')+'　+4 秒',1.5)
    if(beast)beast.rest=clock+1.1
  })
 }
@@ -1676,11 +1771,21 @@ function showTokens(){
  for(const t of tokens){
    if(t.l!==level)continue
    const j=relays.indexOf(t)
+   if(j>=0){
+     const lit=!!(relayMask&(1<<j))
+     t.title.material.map=lit?litLamp:t.texture
+     if(lit){
+       t.floor.visible=false;t.title.visible=true;t.title.scale.setScalar(.56)
+       t.title.position.y=t.base+1.9;t.title.material.opacity=.82
+       continue
+     }
+   }
    const visible=t.kind==='shard'?!(shardMask&(1<<level)):t===secret?shardMask===7:
-     j>=0?!(relayMask&(1<<j)):t.kind==='shade'||stations[pair]?.includes(t)
+     j>=0||t.kind==='shade'||stations[pair]?.includes(t)
    t.floor.visible=t.title.visible=!!visible
    if(!visible)continue
    const d=gapTo(t),focus=t.cell===waypoint
+   t.title.scale.setScalar(Math.min(t.kind==='shard'?.84:.88,d*.52))
    t.title.material.opacity=clamp01((d-.34)*2)*clamp01((17-d)*.35)
    t.title.position.y=t.base+(t.kind==='shade'?.65:1.08)+.073*Math.sin(clock*2.9+t.u)
    t.floor.material.opacity=focus?.91+.085*Math.sin(clock*6):.65
@@ -1722,12 +1827,15 @@ function goalText(i){
  let text=arrow+'　'+markName+'  '+m+' m'
  if(armed){
    const s=windowStart-clock
-   if(s>0)text=(gapTo(stations[pair][1])<.81?'在 B 等待':arrow+'  去 B')+'　'+s.toFixed(1)+' 秒'
-   else text='回声在 A　'+Math.max(0,windowEnd-clock).toFixed(1)+' 秒'
+   if(s>0)text=(gapTo(stations[pair][1])<.81?'原地等回声':arrow+'  去金色脚印')+'　'+s.toFixed(1)+' 秒'
+   else text='回声踩住了　'+Math.max(0,windowEnd-clock).toFixed(1)+' 秒'
+ }
+ if(level===3){
+   if(hiddenTime>0)text='保持背对光门　'+Math.ceil(3-hiddenTime)+' 秒'
  }
  if(level===2)text=Math.ceil(Math.max(0,remaining))+'s　·　'+text
  if(level===0&&beast&&y>19.05)text='甩掉影子才能离开'
- const tip=clock<noticeEnd?notice:hidden?'月影隐匿中':beast?(decoy?'分身引诱中':''):exposure>0?'快离开红光':''
+ const tip=clock<noticeEnd?notice:hidden?'已藏好':beast?(decoy?'分身引诱中':''):exposure>0?'快离开红光':''
  const el=$('cue')
  if(el.textContent!==tip)el.textContent=tip
  return text
@@ -1735,11 +1843,9 @@ function goalText(i){
 function drawSymbols(c,U,V,s,circle,line){
  for(const t of tokens){
    if(t.l!==level||!t.floor.visible)continue
-   const a=U(t.u),b=V(t.v),r=t.kind==='shade'?2.15:3.65
-   circle(a,b,r+.75,'#130d2b');circle(a,b,r,t.tint)
-   if(t.kind!=='shade'){
-     c.fillStyle='#211336';c.textAlign='center';c.textBaseline='middle';c.font='bold 5.6px Arial';c.fillText(t.sign,a,b+.35)
-   }
+   const a=U(t.u),b=V(t.v),r=5
+   circle(a,b,r,'#210e36');circle(a,b,r,t.tint,.62)
+   glyph(c,t.kind,t.l,a,b,8.4,t.tint)
  }
  if(level===0)for(const {p} of sentries)circle(U(p.x),V(p.y),s*.85,'#ff3854c2')
  if(beast)circle(U(beast.u),V(beast.v),3.75,'#ff395d')
@@ -1751,7 +1857,7 @@ function nextChapter(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{veil.style.transition='opacity .48s';veil.style.opacity=0}))
  lastCheck=null;release();stage(level+1)
  if(level===1){
-   playing=false;mode=3;dirty=true
+   demoStart=Date.now();playing=false;mode=3;dirty=true
    $('hud').style.display='none';$('echoIntro').hidden=false
    $('beginEcho').focus?.({preventScroll:true})
  }
@@ -1882,7 +1988,7 @@ function update(dt,t){
  if(cinema||failedAt>=0)return
  let range=Math.hypot(X(waypoint)-x,Y(waypoint)-y)
  const size=Math.min(1,Math.max(0,5.5-range))*Math.min(1,range*.62)
- ring.visible=waypoint===target&&level!==3&&range<5.5;ring.scale.setScalar(size)
+ ring.visible=waypoint===target&&level!==3&&range<5.5;ring.scale.setScalar(size*(level===3&&motionSafe?1+.07*Math.sin(clock*3):1))
  ring.position.y=grid[target]/10+1.22;ring.lookAt(C.position)
  portal.visible=level===3
  if(portal.visible){
@@ -2024,6 +2130,9 @@ let priorRender=false
 function frame(ms){
  const t=ms/1000,gap=prev?t-prev:1/60,dt=Math.min(.085,gap)
  prev=t
+ if(mode===3&&!document.hidden){
+   const c=$('lesson').getContext('2d');c.clearRect(0,0,600,136);drawLesson(c,300,70,2)
+ }
  if(playing&&!document.hidden){
    clock+=dt
    if(failedAt>=0&&clock-failedAt>1.24)respawn()
